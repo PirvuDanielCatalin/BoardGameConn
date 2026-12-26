@@ -1,0 +1,50 @@
+[
+  {
+    "file": "ios-splash-750x1334.png",
+    "w": 750,
+    "h": 1334,
+    "media": "(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+  },
+  {
+    "file": "ios-splash-828x1792.png",
+    "w": 828,
+    "h": 1792,
+    "media": "(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+  },
+  {
+    "file": "ios-splash-1170x2532.png",
+    "w": 1170,
+    "h": 2532,
+    "media": "(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+  },
+  {
+    "file": "ios-splash-1179x2556.png",
+    "w": 1179,
+    "h": 2556,
+    "media": "(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+  },
+  {
+    "file": "ios-splash-1284x2778.png",
+    "w": 1284,
+    "h": 2778,
+    "media": "(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+  },
+  {
+    "file": "ios-splash-1290x2796.png",
+    "w": 1290,
+    "h": 2796,
+    "media": "(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+  },
+  {
+    "file": "ios-splash-1536x2048.png",
+    "w": 1536,
+    "h": 2048,
+    "media": "(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+  },
+  {
+    "file": "ios-splash-2048x2732.png",
+    "w": 2048,
+    "h": 2732,
+    "media": "(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+  }
+]

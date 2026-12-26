@@ -1,0 +1,33 @@
+node_modules
+.next
+.git
+.gitignore
+*.tsbuildinfo
+
+# date locale & secrete
+.env
+.env.local
+.env.*.local
+data
+*.db
+*.db-shm
+*.db-wal
+
+# proiecte native & shell generat (nu sunt necesare în imaginea web)
+android
+ios
+capacitor/www
+capacitor/template
+
+# teste & artefacte
+tests
+test-results
+playwright-report
+coverage
+blob-report
+playwright/.cache
+
+# editore / sistem
+.vscode
+.idea
+.DS_Store

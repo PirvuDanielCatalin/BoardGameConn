@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="BoardGameConn">
+  <defs>
+    <pattern id="dots" width="40" height="40" patternUnits="userSpaceOnUse">
+      <circle cx="20" cy="20" r="2.5" fill="#f5ead2" opacity="0.14" />
+    </pattern>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#245a4c" />
+      <stop offset="1" stop-color="#163a31" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="#1f4b3f" />
+  <rect width="512" height="512" fill="url(#bg)" />
+  <rect width="512" height="512" fill="url(#dots)" />
+  <circle cx="470" cy="38" r="150" fill="#e9b13a" opacity="0.92" />
+  <circle cx="34" cy="486" r="170" fill="#d2552f" opacity="0.9" />
+  <circle cx="34" cy="486" r="120" fill="none" stroke="#1d1a16" stroke-width="14" opacity="0.35" />
+  <g transform="rotate(-8 256 256)">
+    <rect x="140" y="126" width="232" height="260" rx="44" fill="#1d1a16" opacity="0.45" transform="translate(16 18)" />
+    <rect x="140" y="126" width="232" height="260" rx="44" fill="#fbf4e4" stroke="#1d1a16" stroke-width="16" />
+    <circle cx="205" cy="190" r="24" fill="#1d1a16" />
+    <circle cx="307" cy="190" r="24" fill="#1d1a16" />
+    <circle cx="256" cy="256" r="27" fill="#d2552f" stroke="#1d1a16" stroke-width="10" />
+    <circle cx="205" cy="322" r="24" fill="#1d1a16" />
+    <circle cx="307" cy="322" r="24" fill="#1d1a16" />
+  </g>
+  <circle cx="404" cy="116" r="30" fill="#e9b13a" stroke="#1d1a16" stroke-width="14" />
+</svg>

@@ -1,0 +1,22 @@
+services:
+  boardgameconn:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: boardgameconn:latest
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+      DATABASE_PATH: /data/boardgameconn.db
+      APP_URL: ${APP_URL:-http://localhost:3000}
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    volumes:
+      - bgc-data:/data
+
+volumes:
+  bgc-data:

@@ -1,0 +1,64 @@
+{
+  "name": "BoardGameConn — Jocuri de societate",
+  "short_name": "BoardGameConn",
+  "description": "Colecția personală de board games, reguli bilingve, colecție, wishlist și evenimente cu invitații Google Meet și Google Calendar.",
+  "lang": "ro",
+  "dir": "ltr",
+  "id": "/",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "any",
+  "background_color": "#f5ead2",
+  "theme_color": "#1d1a16",
+  "categories": ["games", "entertainment", "lifestyle", "social"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Catalogul de jocuri",
+      "short_name": "Jocuri",
+      "description": "Toate cele 14 jocuri cu reguli, date și video",
+      "url": "/jocuri",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Colecția mea",
+      "short_name": "Colecție",
+      "description": "Jocurile deținute și wishlist-ul",
+      "url": "/colectie",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Eveniment nou",
+      "short_name": "Eveniment",
+      "description": "Programează o seară de jocuri cu invitații",
+      "url": "/evenimente/nou",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

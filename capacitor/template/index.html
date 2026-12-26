@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#1d1a16" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="BoardGameConn" />
+    <meta name="format-detection" content="telephone=no" />
+    <title>BoardGameConn</title>
+    <style>
+      :root {
+        --ink: #1d1a16;
+        --ink-soft: #332e27;
+        --paper: #f5ead2;
+        --cream: #fbf4e4;
+        --forest: #1f4b3f;
+        --terra: #d2552f;
+        --mustard: #e9b13a;
+        --teal: #1c7f80;
+        --muted: #5f574c;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+      }
+      body {
+        min-height: 100vh;
+        min-height: 100dvh;
+        padding: calc(1.25rem + env(safe-area-inset-top)) calc(1rem + env(safe-area-inset-right))
+          calc(1.25rem + env(safe-area-inset-bottom)) calc(1rem + env(safe-area-inset-left));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--ink);
+        font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+        background-color: var(--paper);
+        background-image:
+          radial-gradient(circle at 12% 8%, rgb(233 177 58 / 0.28), transparent 20rem),
+          radial-gradient(circle at 88% 4%, rgb(28 127 128 / 0.2), transparent 18rem),
+          radial-gradient(rgb(29 26 22 / 0.1) 1px, transparent 1px);
+        background-size: auto, auto, 24px 24px;
+        -webkit-text-size-adjust: 100%;
+      }
+      main {
+        width: 100%;
+        max-width: 30rem;
+      }
+      .card {
+        border: 3px solid var(--ink);
+        border-radius: 1.5rem;
+        background: var(--cream);
+        box-shadow: 8px 8px 0 0 var(--ink);
+        padding: 1.5rem;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+      }
+      .brand-icon {
+        width: 3.5rem;
+        height: 3.5rem;
+        flex: none;
+        border: 2.5px solid var(--ink);
+        border-radius: 1rem;
+        background: var(--terra);
+        box-shadow: 3px 3px 0 0 var(--ink);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .brand-icon svg {
+        width: 2.2rem;
+        height: 2.2rem;
+      }
+      h1 {
+        margin: 0;
+        font-size: 1.6rem;
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+        font-weight: 800;
+      }
+      h1 span {
+        color: var(--forest);
+      }
+      .lang-badge {
+        display: inline-flex;
+        margin-top: 0.4rem;
+        border: 2px solid var(--ink);
+        border-radius: 999px;
+        background: var(--mustard);
+        padding: 0.15rem 0.6rem;
+        font-size: 0.65rem;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        box-shadow: 2px 2px 0 0 var(--ink);
+      }
+      .lead {
+        margin: 1.1rem 0 0;
+        font-size: 0.95rem;
+        line-height: 1.55;
+        color: var(--ink-soft);
+      }
+      .lead + .lead {
+        margin-top: 0.45rem;
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+      form {
+        margin-top: 1.25rem;
+      }
+      label {
+        display: block;
+        font-size: 0.75rem;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 0.4rem;
+      }
+      input {
+        width: 100%;
+        min-height: 3rem;
+        border: 2px solid var(--ink);
+        border-radius: 0.85rem;
+        background: var(--paper);
+        padding: 0.75rem 0.9rem;
+        font: inherit;
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--ink);
+        box-shadow: 3px 3px 0 0 var(--ink);
+        outline: none;
+      }
+      input:focus {
+        border-color: var(--forest);
+        box-shadow: 0 0 0 3px rgb(31 75 63 / 0.25);
+      }
+      button {
+        margin-top: 1rem;
+        width: 100%;
+        min-height: 3.1rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        border: 2px solid var(--ink);
+        border-radius: 0.85rem;
+        background: var(--forest);
+        color: var(--paper);
+        padding: 0.8rem 1rem;
+        font: inherit;
+        font-size: 1rem;
+        font-weight: 800;
+        box-shadow: 3px 3px 0 0 var(--ink);
+        cursor: pointer;
+      }
+      button:active {
+        transform: translate(0.1rem, 0.1rem);
+        box-shadow: none;
+      }
+      .error {
+        display: none;
+        margin-top: 0.7rem;
+        border: 2px solid #9f3215;
+        border-radius: 0.7rem;
+        background: rgb(210 85 47 / 0.1);
+        padding: 0.6rem 0.75rem;
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #9f3215;
+      }
+      .error.show {
+        display: block;
+      }
+      .hint {
+        margin: 1rem 0 0;
+        border-top: 2px dashed rgb(29 26 22 / 0.15);
+        padding-top: 0.85rem;
+        font-size: 0.78rem;
+        line-height: 1.55;
+        color: var(--muted);
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        margin-top: 1rem;
+      }
+      .chip {
+        border: 2px solid var(--ink);
+        border-radius: 999px;
+        padding: 0.2rem 0.6rem;
+        font-size: 0.65rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        background: var(--paper);
+      }
+      .chip.forest {
+        background: var(--forest);
+        color: var(--paper);
+      }
+      .chip.terra {
+        background: var(--terra);
+        color: var(--cream);
+      }
+      a.reset {
+        display: none;
+        margin-top: 0.8rem;
+        color: var(--muted);
+        font-size: 0.75rem;
+        font-weight: 700;
+      }
+      a.reset.show {
+        display: inline-block;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="card" aria-labelledby="title">
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <rect x="6" y="6" width="20" height="20" rx="5" fill="#fbf4e4" stroke="#1d1a16" stroke-width="2.2" />
+              <circle cx="12" cy="12" r="1.9" fill="#1d1a16" />
+              <circle cx="20" cy="12" r="1.9" fill="#1d1a16" />
+              <circle cx="16" cy="16" r="1.9" fill="#d2552f" />
+              <circle cx="12" cy="20" r="1.9" fill="#1d1a16" />
+              <circle cx="20" cy="20" r="1.9" fill="#1d1a16" />
+            </svg>
+          </span>
+          <div>
+            <h1 id="title">BoardGame<span>Conn</span></h1>
+            <span class="lang-badge">RO · EN</span>
+          </div>
+        </div>
+
+        <p class="lead">
+          Conectează aplicația la serverul BoardGameConn. Introdu adresa aplicației publicate (HTTPS) și apasă
+          „Deschide aplicația”.
+        </p>
+        <p class="lead" lang="en">
+          Connect the app to your BoardGameConn server. Enter the address of your deployed app (HTTPS) and tap
+          “Open the app”.
+        </p>
+
+        <form id="server-form" novalidate>
+          <label for="server-url">Adresa serverului / Server address</label>
+          <input
+            id="server-url"
+            name="server-url"
+            type="url"
+            inputmode="url"
+            autocomplete="url"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+            placeholder="https://boardgameconn.example.com"
+            required
+          />
+          <div class="error" id="error" role="alert"></div>
+          <button type="submit">Deschide aplicația / Open the app</button>
+        </form>
+
+        <a class="reset" id="reset" href="#">Schimbă adresa serverului / Change server address</a>
+
+        <div class="chips" aria-hidden="true">
+          <span class="chip forest">14 jocuri</span>
+          <span class="chip">RO / EN</span>
+          <span class="chip terra">Google Meet</span>
+        </div>
+
+        <p class="hint">
+          Sfat: pentru o experiență nativă completă, configurează <strong>CAPACITOR_SERVER_URL</strong> înainte de
+          <code>npm run ios:sync</code> sau <code>npm run android:sync</code>, apoi reconstruiește aplicația.
+        </p>
+      </section>
+    </main>
+
+    <script>
+      (function () {
+        var STORAGE_KEY = 'bgc:server-url';
+        var form = document.getElementById('server-form');
+        var input = document.getElementById('server-url');
+        var error = document.getElementById('error');
+        var reset = document.getElementById('reset');
+
+        function normalize(value) {
+          var trimmed = String(value || '').trim();
+          if (!trimmed) return '';
+          if (!/^https?:\/\//i.test(trimmed)) trimmed = 'https://' + trimmed;
+          try {
+            var url = new URL(trimmed);
+            if (url.protocol !== 'https:' && url.protocol !== 'http:') return '';
+            return url.href;
+          } catch (e) {
+            return '';
+          }
+        }
+
+        function showError(message) {
+          error.textContent = message;
+          error.classList.add('show');
+        }
+
+        function clearError() {
+          error.textContent = '';
+          error.classList.remove('show');
+        }
+
+        function openServer(url) {
+          window.location.replace(url);
+        }
+
+        var saved = '';
+        try {
+          saved = window.localStorage.getItem(STORAGE_KEY) || '';
+        } catch (e) {
+          saved = '';
+        }
+
+        var params = new URLSearchParams(window.location.search);
+        if (params.get('change') === '1' || params.get('reset') === '1') {
+          try {
+            window.localStorage.removeItem(STORAGE_KEY);
+          } catch (e) {}
+          saved = '';
+        }
+
+        if (saved) {
+          var normalizedSaved = normalize(saved);
+          if (normalizedSaved) {
+            openServer(normalizedSaved);
+            return;
+          }
+        }
+
+        if (saved) {
+          reset.classList.add('show');
+        }
+
+        form.addEventListener('submit', function (event) {
+          event.preventDefault();
+          clearError();
+          var url = normalize(input.value);
+          if (!url) {
+            showError('Introdu o adresă validă care începe cu https://. / Enter a valid address starting with https://.');
+            input.focus();
+            return;
+          }
+          try {
+            window.localStorage.setItem(STORAGE_KEY, url);
+          } catch (e) {}
+          openServer(url);
+        });
+
+        reset.addEventListener('click', function (event) {
+          event.preventDefault();
+          try {
+            window.localStorage.removeItem(STORAGE_KEY);
+          } catch (e) {}
+          input.value = '';
+          reset.classList.remove('show');
+          clearError();
+          input.focus();
+        });
+      })();
+    </script>
+  </body>
+</html>
