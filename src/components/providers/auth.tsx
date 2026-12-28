@@ -26,6 +26,7 @@ export interface AppAuthUser {
   name: string;
   email: string;
   imageUrl?: string;
+  username?: string;
 }
 
 export interface AppAuthContextValue {
@@ -303,6 +304,7 @@ export function ClerkAuthProvider({ children }: { children: ReactNode }) {
       name,
       email,
       imageUrl: clerkUser.imageUrl,
+      username: clerkUser.username ?? undefined,
     };
   }, [clerkUser]);
 

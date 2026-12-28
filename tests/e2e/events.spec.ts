@@ -53,13 +53,12 @@ test.describe('Evenimente: creare, notificări, listare publică și anulare', (
       participantName: 'Maria Test',
       participantEmail: 'maria@example.com',
       participantPhone: '0712 345 678',
-      meetLink: 'https://meet.google.com/abc-defg-hij',
       locationName: 'Casa Test',
       locationAddress: 'Str. Test 1, București',
       organizerName: 'Andrei Test',
       organizerEmail: 'andrei@example.com',
     });
-    await page.getByRole('checkbox', { name: 'Selectează Azul' }).check();
+    await page.getByRole('checkbox', { name: 'Selectează Azul', exact: true }).check();
 
     await submitEventForm(page);
     await page.waitForURL(/\/evenimente\/[^/?]+\?created=1$/, { timeout: 20_000 });
@@ -72,10 +71,6 @@ test.describe('Evenimente: creare, notificări, listare publică și anulare', (
     await expect(page.getByText('Maria Test')).toBeVisible();
     await expect(page.getByText('maria@example.com')).toBeVisible();
     await expect(page.getByText('+40712345678')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Intră pe Google Meet' })).toHaveAttribute(
-      'href',
-      'https://meet.google.com/abc-defg-hij',
-    );
     await expect(page.locator('a[href^="/jocuri/uno"]')).toBeVisible();
     await expect(page.locator('a[href^="/jocuri/azul"]')).toBeVisible();
 
@@ -91,7 +86,8 @@ test.describe('Evenimente: creare, notificări, listare publică și anulare', (
     const icsText = await icsResponse.text();
     expect(icsText).toContain('BEGIN:VCALENDAR');
     expect(icsText).toContain(title);
-    expect(icsText).toContain('https://meet.google.com/abc-defg-hij');
+    expect(icsText).toContain(eventUrl);
+    expect(icsText).not.toContain('Google Meet');
 
     // Retrimitere notificări (rămân neconfigurate / sărite)
     await page.getByRole('button', { name: 'Retrimite notificările' }).click();

@@ -1508,6 +1508,31 @@ export function formatYear(game: Pick<Game, 'year'>): string {
   return game.year ? String(game.year) : 'Tradițional';
 }
 
+const ESCAPE_FAMILY_SLUGS = new Set([
+  'toxic-personalizat-de-tine',
+  'insula-iubirilor-criminale',
+  'cazuri-paranormale-spiritele-doftanei',
+  'crima-virala',
+  'dosarul-detectivului-junior',
+  'starter-pack-3-cazuri-de-crima',
+  'ultima-petrecere',
+  'tragedia-de-pe-litoral',
+  'mesagerul-lui-aegir',
+  'enigma-ecaterinei',
+  'furt-calificat',
+  'cursa-mortala',
+  '30-mini-cazuri-de-crima',
+  'crima-de-la-circul-radovan',
+  'crima-de-la-orfelinatul-stavrache',
+  'crima-de-la-ospiciul-obregia',
+  'crima-din-balta-vrajitoarelor',
+  'crima-din-hotelul-cismigiu',
+  'crima-din-lacul-rosu',
+  'crima-din-padurea-hoia-baciu',
+  'operatiunea-racovita-seiful-polar',
+  'ultimul-jurnal-de-expeditie',
+]);
+
 function gameFamily(slug: string): string | null {
   if (slug === 'wingspan' || slug.startsWith('wingspan-')) return 'wingspan';
   if (slug === 'carcasone' || slug.startsWith('carcassonne-')) return 'carcassonne';
@@ -1516,7 +1541,26 @@ function gameFamily(slug: string): string | null {
   if (slug === '7-wonders' || slug.startsWith('7-wonders-')) return '7-wonders';
   if (slug === 'pandemic' || slug.startsWith('pandemic-')) return 'pandemic';
   if (slug === 'unstable-unicorns' || slug.startsWith('unstable-unicorns-')) return 'unstable-unicorns';
-  if (slug === 'saboteur' || slug === 'saboteur-2' || slug === 'saboteur-lost-mines') return 'saboteur';
+  if (slug === 'saboteur' || slug.startsWith('saboteur-')) return 'saboteur';
+  if (slug === 'azul' || slug.startsWith('azul-')) return 'azul';
+  if (slug === 'codenames' || slug.startsWith('codenames-')) return 'codenames';
+  if (slug === 'dixit' || slug.startsWith('dixit-')) return 'dixit';
+  if (slug === 'uno' || slug.startsWith('uno-') || slug === 'dos' || slug === 'dos-second-edition') return 'uno';
+  if (slug === 'alias' || slug.startsWith('alias-') || slug === 'snarf') return 'alias';
+  if (slug === 'catan' || slug.startsWith('catan-')) return 'catan';
+  if (slug === 'ark-nova' || slug.startsWith('ark-nova-')) return 'ark-nova';
+  if (slug === 'canvas' || slug.startsWith('canvas-')) return 'canvas';
+  if (slug === 'hanabi' || slug.startsWith('hanabi-')) return 'hanabi';
+  if (slug === 'potion-explosion' || slug.startsWith('potion-explosion-')) return 'potion-explosion';
+  if (slug === 'bang' || slug.startsWith('bang-')) return 'bang';
+  if (slug === 'cascadia' || slug.startsWith('cascadia-')) return 'cascadia';
+  if (slug === 'munchkin' || slug.startsWith('munchkin-')) return 'munchkin';
+  if (slug === 'everdell' || slug.startsWith('everdell-')) return 'everdell';
+  if (slug === 'sushi-go' || slug.startsWith('sushi-go-') || slug === 'sushi-roll') return 'sushi-go';
+  if (slug === 'the-crew' || slug.startsWith('the-crew-')) return 'the-crew';
+  if (slug === 'sequence' || slug.startsWith('sequence-')) return 'sequence';
+  if (slug === 'ligretto' || slug.startsWith('ligretto-')) return 'ligretto';
+  if (ESCAPE_FAMILY_SLUGS.has(slug)) return 'escape-room';
   return null;
 }
 

@@ -22,7 +22,6 @@ export interface EventFormValues {
   participantPhone?: string;
   locationName?: string;
   locationAddress?: string;
-  meetLink?: string;
   organizerName?: string;
   organizerEmail?: string;
   isPublic?: boolean;
@@ -35,7 +34,6 @@ export async function fillEventForm(page: Page, values: EventFormValues) {
   await page.fill('#event-location', values.locationName ?? 'Casa Test');
   if (values.locationAddress !== undefined) await page.fill('#event-address', values.locationAddress);
   else await page.fill('#event-address', 'Str. Test 1, București');
-  if (values.meetLink) await page.fill('#event-meet', values.meetLink);
 
   if (values.isPublic === false) {
     await page.getByRole('checkbox', { name: /Eveniment public|Public event/ }).uncheck();

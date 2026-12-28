@@ -21,7 +21,6 @@ function makeValidPayload(overrides: Record<string, unknown> = {}) {
     timeZone: 'Europe/Bucharest',
     locationName: 'Acasă la Andrei',
     locationAddress: 'Str. Exemplu 7, București',
-    meetLink: 'https://meet.google.com/abc-defg-hij',
     isPublic: true,
     sendInvites: true,
     organizerName: 'Andrei Popescu',
@@ -50,7 +49,7 @@ describe('validarea formularelor de eveniment (RO/EN)', () => {
     expect(isValidEmail(' ana@example.ro ')).toBe(true);
     expect(isValidEmail('ana@example')).toBe(false);
     expect(isValidEmail('ana example.com')).toBe(false);
-    expect(isValidHttpUrl('https://meet.google.com/abc')).toBe(true);
+    expect(isValidHttpUrl('https://example.com/abc')).toBe(true);
     expect(isValidHttpUrl('http://localhost:3000')).toBe(true);
     expect(isValidHttpUrl('javascript:alert(1)')).toBe(false);
     expect(isValidHttpUrl('nu-e-url')).toBe(false);
@@ -123,7 +122,7 @@ describe('validarea formularelor de eveniment (RO/EN)', () => {
     expect(shortName.success).toBe(false);
   });
 
-  it('respinge emailuri, telefoane, linkuri Meet și fusuri orare invalide', () => {
+  it('respinge emailuri, telefoane și fusuri orare invalide', () => {
     const schema = createValidation('ro').eventInputSchema;
 
     const badEmail = schema.safeParse(
@@ -139,15 +138,8 @@ describe('validarea formularelor de eveniment (RO/EN)', () => {
     );
     expect(badPhone.success).toBe(false);
 
-    const badMeet = schema.safeParse(makeValidPayload({ meetLink: 'https://' }));
-    expect(badMeet.success).toBe(false);
-
     const badZone = schema.safeParse(makeValidPayload({ timeZone: 'Nu/Exista' }));
     expect(badZone.success).toBe(false);
-
-    const blankMeet = schema.safeParse(makeValidPayload({ meetLink: '   ' }));
-    expect(blankMeet.success).toBe(true);
-    if (blankMeet.success) expect(blankMeet.data.meetLink).toBeUndefined();
 
     const blankOrganizer = schema.safeParse(makeValidPayload({ organizerName: '', organizerEmail: '' }));
     expect(blankOrganizer.success).toBe(true);

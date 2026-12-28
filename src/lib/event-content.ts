@@ -23,7 +23,7 @@ export function getEventPageUrl(eventId: string, baseUrl: string): string {
   return `${baseUrl.replace(/\/+$/, '')}/evenimente/${eventId}`;
 }
 
-/** Descrierea trimisă în Google Calendar (fără linkul Meet generat automat, pe care Google îl adaugă singur). */
+/** Descrierea trimisă în Google Calendar. */
 export function buildEventCalendarDescription(
   event: EventRecord,
   gameNames: string[],
@@ -34,7 +34,6 @@ export function buildEventCalendarDescription(
   if (event.description) lines.push(event.description, '');
   lines.push(`${t.calendarGamesLabel}: ${gameNames.join(', ')}`);
   lines.push(`${t.calendarOrganizerLabel}: ${event.organizerName}`);
-  if (event.meetLink) lines.push(`${t.calendarOnlineLabel}: ${event.meetLink}`);
   lines.push(`${t.calendarEventUrlLabel}: ${getEventPageUrl(event.id, baseUrl)}`);
   return lines.join('\n');
 }
@@ -42,7 +41,7 @@ export function buildEventCalendarDescription(
 export function buildGoogleCalendarUrlForEvent(
   event: Pick<
     EventRecord,
-    'id' | 'title' | 'description' | 'startsAt' | 'endsAt' | 'locationName' | 'locationAddress' | 'meetLink' | 'organizerName'
+    'id' | 'title' | 'description' | 'startsAt' | 'endsAt' | 'locationName' | 'locationAddress' | 'organizerName'
   >,
   gameNames: string[],
   baseUrl: string,
@@ -52,7 +51,7 @@ export function buildGoogleCalendarUrlForEvent(
   if (gameNames.length > 0) detailsLines.push(`🎲 ${gameNames.join(' · ')}`);
   detailsLines.push(`👤 ${event.organizerName}`);
   detailsLines.push(`🔗 ${getEventPageUrl(event.id, baseUrl)}`);
-  const location = [formatEventLocation(event), event.meetLink].filter(Boolean).join(' · ');
+  const location = formatEventLocation(event);
   return buildGoogleCalendarUrl({
     title: event.title,
     details: detailsLines.join('\n'),
@@ -83,7 +82,6 @@ export function buildEventIcs(
   if (event.description) descLines.push(event.description, '');
   descLines.push(`${t.icsGamesLabel}: ${gameNames.join(', ')}`);
   descLines.push(`${t.icsOrganizerLabel}: ${event.organizerName}`);
-  if (event.meetLink) descLines.push(`${t.icsOnlineLabel}: ${event.meetLink}`);
   descLines.push(`${t.icsEventUrlLabel}: ${eventUrl}`);
 
   const prefix = cancelled ? (event.locale === 'en' ? 'Cancelled: ' : 'Anulat: ') : '';
@@ -98,7 +96,7 @@ export function buildEventIcs(
     location: formatEventLocation(event),
     startsAt: event.startsAt,
     endsAt: event.endsAt,
-    url: event.meetLink ?? eventUrl,
+    url: eventUrl,
     organizer: { name: event.organizerName, email: event.organizerEmail ?? undefined },
     attendees,
     createdAt: event.createdAt,
@@ -108,20 +106,18 @@ export function buildEventIcs(
   });
 }
 
-/** Mesajul SMS scurt (cu dată compactă și link Meet dacă există). */
+/** Mesajul SMS scurt (cu dată compactă și locație). */
 export function buildSmsBody(
-  event: Pick<EventRecord, 'title' | 'startsAt' | 'endsAt' | 'timeZone' | 'locationName' | 'meetLink' | 'locale'>,
+  event: Pick<EventRecord, 'title' | 'startsAt' | 'endsAt' | 'timeZone' | 'locationName' | 'locale'>,
 ): string {
   const t = getNotificationTexts(event.locale);
   const date = formatEventDateShort(event.startsAt, event.timeZone, event.locale);
   const endTime = formatTimeInTimeZone(event.endsAt, event.timeZone, event.locale);
   const when = `${date}–${endTime}`;
-  const template = event.meetLink ? t.smsInviteWithMeet : t.smsInviteNoMeet;
-  return formatTemplate(template, {
+  return formatTemplate(t.smsInvite, {
     title: event.title,
     when,
     where: event.locationName,
-    meet: event.meetLink ?? '',
   });
 }
 
@@ -141,7 +137,6 @@ export function buildEmailEventInfo(
     timeZone: event.timeZone,
     locationName: event.locationName,
     locationAddress: event.locationAddress,
-    meetLink: event.meetLink,
     locale: event.locale,
     organizerName: event.organizerName,
     organizerEmail: event.organizerEmail,

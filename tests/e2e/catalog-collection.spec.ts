@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { waitForHydration } from './helpers';
 
 test.describe('Catalog, pagini de joc și colecția personală', () => {
-  test('homepage-ul și catalogul afișează toate cele 70 jocuri', async ({ page }) => {
+  test('homepage-ul și catalogul afișează toate cele 396 jocuri', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'ro');
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Jocuri bune.');
@@ -11,13 +11,13 @@ test.describe('Catalog, pagini de joc și colecția personală', () => {
     await page.getByRole('link', { name: 'Jocuri', exact: true }).first().click();
     await expect(page).toHaveURL(/\/jocuri$/);
     await expect(page.getByRole('heading', { name: 'Jocurile din catalog' })).toBeVisible();
-    await expect(page.getByRole('status').filter({ hasText: '70 jocuri găsite' })).toBeVisible();
+    await expect(page.getByRole('status').filter({ hasText: '396 jocuri găsite' })).toBeVisible();
 
-    await expect(page.locator('article.neo-card')).toHaveCount(70);
+    await expect(page.locator('article.neo-card')).toHaveCount(396);
     const hrefs = await page.locator('article.neo-card a[href^="/jocuri/"]').evaluateAll((nodes) =>
       Array.from(new Set(nodes.map((node) => node.getAttribute('href')))),
     );
-    expect(hrefs).toHaveLength(70);
+    expect(hrefs).toHaveLength(396);
     for (const slug of [
       'uno',
       'uno-reverse',
@@ -80,6 +80,17 @@ test.describe('Catalog, pagini de joc și colecția personală', () => {
       'carcassonne-castles-bridges',
       'carcassonne-sheep-shepherds',
       'carcassonne-circus-artists',
+      'dixit',
+      'dixit-odyssey',
+      'dixit-quest',
+      'dixit-journey',
+      'dixit-origins',
+      'dixit-daydreams',
+      'dixit-memories',
+      'dixit-revelations',
+      'dixit-harmonies',
+      'dixit-anniversary',
+      'dixit-mirrors',
     ]) {
       expect(hrefs).toContain(`/jocuri/${slug}`);
     }
@@ -90,15 +101,15 @@ test.describe('Catalog, pagini de joc și colecția personală', () => {
     await waitForHydration(page);
 
     await page.fill('#games-search', 'carcassonne');
-    await expect(page.locator('article.neo-card')).toHaveCount(11);
-    await expect(page.getByRole('status').filter({ hasText: '11 jocuri găsite' })).toBeVisible();
+    await expect(page.locator('article.neo-card')).toHaveCount(14);
+    await expect(page.getByRole('status').filter({ hasText: '14 jocuri găsite' })).toBeVisible();
 
     await page.fill('#games-search', 'nu-exista-xyz');
     await expect(page.getByRole('heading', { name: 'Niciun joc găsit' })).toBeVisible();
     await expect(page.locator('article.neo-card')).toHaveCount(0);
 
     await page.getByRole('button', { name: 'Resetează filtrele' }).first().click();
-    await expect(page.locator('article.neo-card')).toHaveCount(70);
+    await expect(page.locator('article.neo-card')).toHaveCount(396);
 
     // Alias cu diacritice → Cărți de joc (Șeptică)
     await page.fill('#games-search', 'șeptică');
@@ -119,7 +130,7 @@ test.describe('Catalog, pagini de joc și colecția personală', () => {
     await page.selectOption('#filter-complexity', 'easy');
     const filteredCount = await page.locator('article.neo-card').count();
     expect(filteredCount).toBeGreaterThan(0);
-    expect(filteredCount).toBeLessThan(70);
+    expect(filteredCount).toBeLessThan(396);
     await expect(page.getByRole('button', { name: 'Resetează filtrele' })).toBeVisible();
 
     await page.goto('/jocuri/nu-exista');
@@ -173,7 +184,7 @@ test.describe('Catalog, pagini de joc și colecția personală', () => {
     await page.goto('/colectie');
     await waitForHydration(page);
     await expect(page.getByRole('heading', { name: 'Colecția mea' })).toBeVisible();
-    await expect(page.getByText('Ai 1 din 70 jocuri din catalog în colecție.')).toBeVisible();
+    await expect(page.getByText('Ai 1 din 396 jocuri din catalog în colecție.')).toBeVisible();
     await expect(page.getByText('Pe lista de dorințe: 1')).toBeVisible();
     await expect(page.locator('#collection-panel article.neo-card')).toHaveCount(1);
     await expect(page.locator('#collection-panel')).toContainText('Azul');
@@ -195,7 +206,7 @@ test.describe('Catalog, pagini de joc și colecția personală', () => {
     // Scoate Azul din colecție
     await page.getByRole('button', { name: 'Scoate: Azul' }).click();
     await expect(page.locator('#collection-panel article.neo-card')).toHaveCount(1);
-    await expect(page.getByText('Ai 1 din 70 jocuri din catalog în colecție.')).toBeVisible();
+    await expect(page.getByText('Ai 1 din 396 jocuri din catalog în colecție.')).toBeVisible();
 
     await page.reload();
     await waitForHydration(page);

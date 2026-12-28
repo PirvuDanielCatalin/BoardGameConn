@@ -27,7 +27,6 @@ import {
   Smartphone,
   UserRound,
   Users,
-  Video,
   X,
 } from 'lucide-react';
 import type { ChannelStatus, EventDetail, EventParticipantView } from '@/lib/event-types';
@@ -225,7 +224,6 @@ export function EventDetailView({ id, initialCreated = false }: Props) {
       t('eventDetail.inviteIntro', { title: event.title }),
       t('eventDetail.inviteWhen', { when }),
       t('eventDetail.inviteWhere', { where }),
-      event.meetLink ? t('eventDetail.inviteMeet', { url: event.meetLink }) : null,
       t('eventDetail.inviteGames', { games: gameNames.join(', ') }),
       t('eventDetail.inviteDetails', { url }),
     ].filter((line): line is string => Boolean(line));
@@ -369,7 +367,6 @@ export function EventDetailView({ id, initialCreated = false }: Props) {
       event.description,
       `${t('eventDetail.gamesTitle')}: ${gameNames.join(', ')}`,
       `${t('eventDetail.organizerLabel')}: ${event.organizerName}`,
-      event.meetLink ? `Google Meet: ${event.meetLink}` : '',
       eventUrl,
     ]
       .filter(Boolean)
@@ -555,32 +552,6 @@ export function EventDetailView({ id, initialCreated = false }: Props) {
           <p className="mt-1 text-sm font-semibold text-ink-soft">
             {event.locationAddress || <span className="font-normal text-muted">{t('eventDetail.addressMissing')}</span>}
           </p>
-          <div className="mt-4 border-t-2 border-dashed border-ink/15 pt-3.5">
-            {event.meetLink ? (
-              <div className="flex flex-wrap items-center gap-2.5">
-                <a
-                  href={event.meetLink}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  className="neo-btn neo-btn-primary neo-btn-sm"
-                >
-                  <Video className="h-3.5 w-3.5" aria-hidden="true" />
-                  {t('eventDetail.meetJoin')}
-                </a>
-                <span className="chip-soft">
-                  <Video className="h-3 w-3" aria-hidden="true" />
-                  {t('eventDetail.online')}
-                </span>
-              </div>
-            ) : (
-              <div className="rounded-xl border-2 border-dashed border-ink/20 bg-paper px-3.5 py-3">
-                <p className="text-xs font-extrabold uppercase tracking-wide text-muted">
-                  {t('eventDetail.meetMissing')}
-                </p>
-                <p className="mt-1 text-xs leading-relaxed text-muted">{t('eventDetail.meetMissingText')}</p>
-              </div>
-            )}
-          </div>
         </section>
       </div>
 

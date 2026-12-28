@@ -9,6 +9,24 @@ import { EXP_B_SEEDS } from './seeds/exp-b';
 import { EXP_C_SEEDS } from './seeds/exp-c';
 import { EXP_D1_SEEDS } from './seeds/exp-d1';
 import { EXP_D2_SEEDS } from './seeds/exp-d2';
+import { DIXIT_SEEDS } from './seeds/dixit';
+import { UNO_SEEDS } from './seeds/uno';
+import { ALIAS_SEEDS } from './seeds/alias';
+import { CATAN_SEEDS } from './seeds/catan';
+import { ARK_NOVA_SEEDS } from './seeds/ark-nova';
+import { CANVAS_SEEDS } from './seeds/canvas';
+import { HANABI_SEEDS } from './seeds/hanabi';
+import { POTION_EXPLOSION_SEEDS } from './seeds/potion-explosion';
+import { BANG_SEEDS } from './seeds/bang';
+import { CASCADIA_SEEDS } from './seeds/cascadia';
+import { MUNCHKIN_SEEDS } from './seeds/munchkin';
+import { EVERDELL_SEEDS } from './seeds/everdell';
+import { SUSHI_GO_SEEDS } from './seeds/sushi-go';
+import { THE_CREW_SEEDS } from './seeds/the-crew';
+import { SEQUENCE_SEEDS } from './seeds/sequence';
+import { LIGRETTO_SEEDS } from './seeds/ligretto';
+import { ESCAPE_ROOM_SEEDS } from './seeds/escape-room';
+import { DUEL_SEEDS } from './seeds/duel';
 
 /** Extensiile și jocurile adăugate ulterior catalogului inițial de 14 jocuri. */
 export const NEW_SEEDS: NewGameSeed[] = [
@@ -21,6 +39,24 @@ export const NEW_SEEDS: NewGameSeed[] = [
   ...EXP_C_SEEDS,
   ...EXP_D1_SEEDS,
   ...EXP_D2_SEEDS,
+  ...DIXIT_SEEDS,
+  ...UNO_SEEDS,
+  ...ALIAS_SEEDS,
+  ...CATAN_SEEDS,
+  ...ARK_NOVA_SEEDS,
+  ...CANVAS_SEEDS,
+  ...HANABI_SEEDS,
+  ...POTION_EXPLOSION_SEEDS,
+  ...BANG_SEEDS,
+  ...CASCADIA_SEEDS,
+  ...MUNCHKIN_SEEDS,
+  ...EVERDELL_SEEDS,
+  ...SUSHI_GO_SEEDS,
+  ...THE_CREW_SEEDS,
+  ...SEQUENCE_SEEDS,
+  ...LIGRETTO_SEEDS,
+  ...ESCAPE_ROOM_SEEDS,
+  ...DUEL_SEEDS,
 ];
 
 export function seedToGame(seed: NewGameSeed): Game {

@@ -16,8 +16,6 @@ interface ValidationMessages {
   emailInvalid: string;
   phoneInvalid: string;
   participantNeedsContact: (name: string) => string;
-  meetLinkInvalid: string;
-  meetLinkMax: string;
   titleMin: string;
   titleMax: string;
   descriptionMax: string;
@@ -50,8 +48,6 @@ const VALIDATION_MESSAGES: Record<Locale, ValidationMessages> = {
     emailInvalid: 'Adresa de email nu este validă.',
     phoneInvalid: 'Numărul de telefon nu este valid (ex. +40712345678).',
     participantNeedsContact: (name) => `Completează cel puțin emailul sau telefonul pentru ${name}.`,
-    meetLinkInvalid: 'Linkul Meet trebuie să fie un URL valid care începe cu http:// sau https://.',
-    meetLinkMax: 'Linkul este prea lung.',
     titleMin: 'Titlul trebuie să aibă cel puțin 3 caractere.',
     titleMax: 'Titlul poate avea maximum 90 de caractere.',
     descriptionMax: 'Descrierea poate avea maximum 800 de caractere.',
@@ -82,8 +78,6 @@ const VALIDATION_MESSAGES: Record<Locale, ValidationMessages> = {
     emailInvalid: 'This email address is not valid.',
     phoneInvalid: 'This phone number is not valid (e.g. +40712345678).',
     participantNeedsContact: (name) => `Fill in at least an email or a phone number for ${name}.`,
-    meetLinkInvalid: 'The Meet link must be a valid URL starting with http:// or https://.',
-    meetLinkMax: 'The link is too long.',
     titleMin: 'The title must be at least 3 characters long.',
     titleMax: 'The title can be at most 90 characters long.',
     descriptionMax: 'The description can be at most 800 characters long.',
@@ -185,16 +179,6 @@ export function createValidation(locale: Locale = 'ro') {
       }
     });
 
-  const optionalMeetLinkSchema = z.preprocess(
-    emptyToUndefined,
-    z
-      .string()
-      .trim()
-      .refine(isValidHttpUrl, m.meetLinkInvalid)
-      .refine((value) => value.length <= 500, m.meetLinkMax)
-      .optional(),
-  );
-
   const eventInputSchema = z
     .object({
       title: z.string().trim().min(3, m.titleMin).max(90, m.titleMax),
@@ -209,7 +193,6 @@ export function createValidation(locale: Locale = 'ro') {
       timeZone: z.string().trim().refine(isValidTimeZone, m.timeZoneInvalid),
       locationName: z.string().trim().min(2, m.locationMin).max(120, m.locationMax),
       locationAddress: z.string().trim().max(200, m.addressMax).optional().default(''),
-      meetLink: optionalMeetLinkSchema,
       isPublic: z.boolean().optional().default(true),
       sendInvites: z.boolean().optional().default(true),
       organizerName: z.preprocess(

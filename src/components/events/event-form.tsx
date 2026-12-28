@@ -93,7 +93,6 @@ export function EventForm({ games }: { games: Game[] }) {
   const [timeZone, setTimeZone] = useState<string>(DEFAULT_TIME_ZONE);
   const [locationName, setLocationName] = useState('');
   const [locationAddress, setLocationAddress] = useState('');
-  const [meetLink, setMeetLink] = useState('');
   const [isPublic, setIsPublic] = useState(true);
   const [selectedGames, setSelectedGames] = useState<string[]>([]);
   const [gameQuery, setGameQuery] = useState('');
@@ -239,7 +238,6 @@ export function EventForm({ games }: { games: Game[] }) {
       timeZone,
       locationName: locationName.trim(),
       locationAddress: locationAddress.trim(),
-      meetLink: meetLink.trim(),
       isPublic,
       sendInvites,
       organizerName: organizerName.trim(),
@@ -597,38 +595,6 @@ export function EventForm({ games }: { games: Game[] }) {
                   />
                   {errorFor('locationAddress') ? <p className="field-error">{errorFor('locationAddress')}</p> : null}
                 </div>
-              </div>
-
-              <div>
-                <label htmlFor="event-meet" className="field-label">
-                  {t('eventNew.meetLinkLabel')}
-                </label>
-                <input
-                  id="event-meet"
-                  type="url"
-                  inputMode="url"
-                  value={meetLink}
-                  onChange={(event) => {
-                    setMeetLink(event.target.value);
-                    clearError('meetLink');
-                  }}
-                  placeholder={t('eventNew.meetLinkPlaceholder')}
-                  maxLength={500}
-                  aria-invalid={Boolean(errorFor('meetLink'))}
-                  aria-describedby={errorFor('meetLink') ? 'event-meet-error' : 'event-meet-help'}
-                  className="field-input"
-                />
-                {errorFor('meetLink') ? (
-                  <p id="event-meet-error" className="field-error">
-                    {errorFor('meetLink')}
-                  </p>
-                ) : (
-                  <p id="event-meet-help" className="field-help">
-                    {features.googleCalendar
-                      ? t('eventNew.meetLinkHelpGoogleOn')
-                      : t('eventNew.meetLinkHelpGoogleOff')}
-                  </p>
-                )}
               </div>
 
               <label className="flex cursor-pointer items-start gap-3 rounded-xl border-2 border-ink/15 bg-paper p-3.5 transition hover:border-ink">

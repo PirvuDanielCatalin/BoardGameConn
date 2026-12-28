@@ -7,6 +7,9 @@ const nextConfig: NextConfig = {
   experimental: {
     optimizePackageImports: ['lucide-react'],
   },
+  async rewrites() {
+    return [{ source: '/@:username', destination: '/profil/:username' }];
+  },
   async headers() {
     return [
       {

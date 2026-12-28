@@ -31,15 +31,12 @@ export interface CreateCalendarEventInput {
   endsAt: string;
   timeZone: string;
   attendees: CalendarAttendee[];
-  /** Creează un link Google Meet prin conferenceData. */
-  createMeet: boolean;
   sendUpdates: boolean;
 }
 
 export interface CalendarEventResult {
   id: string;
   htmlLink: string | null;
-  meetLink: string | null;
   calendarId: string;
 }
 
@@ -90,16 +87,9 @@ async function readGoogleError(response: Response): Promise<string> {
 interface GoogleEventResponse {
   id?: string;
   htmlLink?: string;
-  hangoutLink?: string;
-  conferenceData?: {
-    entryPoints?: { entryType?: string; uri?: string }[];
-  };
 }
 
-/**
- * Creează evenimentul în Google Calendar, cu link Google Meet generat automat
- * (dacă `createMeet` este true) și invitații trimise participanților (`sendUpdates=all`).
- */
+/** Creează evenimentul în Google Calendar și trimite invitațiile participanților (`sendUpdates=all`). */
 export async function createGoogleCalendarEvent(
   input: CreateCalendarEventInput,
 ): Promise<CalendarEventResult> {
@@ -108,7 +98,6 @@ export async function createGoogleCalendarEvent(
 
   const token = await getAccessToken(config);
   const url = new URL(`${API_BASE}/calendars/${encodeURIComponent(config.calendarId)}/events`);
-  url.searchParams.set('conferenceDataVersion', '1');
   url.searchParams.set('sendUpdates', input.sendUpdates ? 'all' : 'none');
 
   const body: Record<string, unknown> = {
@@ -125,15 +114,6 @@ export async function createGoogleCalendarEvent(
     reminders: { useDefault: true },
     extendedProperties: { private: { bgcEventId: input.eventId } },
   };
-
-  if (input.createMeet) {
-    body.conferenceData = {
-      createRequest: {
-        requestId: `bgc-${input.eventId}-${Date.now()}`,
-        conferenceSolutionKey: { type: 'hangoutsMeet' },
-      },
-    };
-  }
 
   let response: Response;
   try {
@@ -160,15 +140,9 @@ export async function createGoogleCalendarEvent(
   const data = (await response.json()) as GoogleEventResponse;
   if (!data.id) throw new GoogleCalendarError('Google Calendar nu a returnat ID-ul evenimentului.');
 
-  const meetLink =
-    data.hangoutLink ??
-    data.conferenceData?.entryPoints?.find((point) => point.entryType === 'video')?.uri ??
-    null;
-
   return {
     id: data.id,
     htmlLink: data.htmlLink ?? null,
-    meetLink,
     calendarId: config.calendarId,
   };
 }

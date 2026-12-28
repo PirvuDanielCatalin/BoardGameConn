@@ -13,7 +13,6 @@ export interface EmailEventInfo {
   timeZone: string;
   locationName: string;
   locationAddress: string;
-  meetLink: string | null;
   locale: Locale;
   organizerName: string;
   organizerEmail?: string | null;
@@ -141,14 +140,6 @@ export function buildInviteEmail(input: EmailBuildInput): BuiltEmail {
   const rows: string[] = [];
   rows.push(detailRow(t.emailWhenLabel, escapeHtml(when)));
   rows.push(detailRow(t.emailWhereLabel, escapeHtml(where)));
-  if (event.meetLink) {
-    rows.push(
-      detailRow(
-        t.emailOnlineLabel,
-        `<a href="${escapeHtml(event.meetLink)}" style="color:#1f4b3f;font-weight:700;word-break:break-all;">${escapeHtml(event.meetLink)}</a>`,
-      ),
-    );
-  }
   rows.push(detailRow(t.emailGamesLabel, escapeHtml(gamesText)));
   rows.push(detailRow(t.emailOrganizerLabel, escapeHtml(event.organizerName)));
   if (event.description) {
@@ -157,8 +148,7 @@ export function buildInviteEmail(input: EmailBuildInput): BuiltEmail {
   rows.push('<tr><td colspan="2" style="height:12px;line-height:12px;">&nbsp;</td></tr>');
 
   const buttons: string[] = [];
-  if (event.meetLink) buttons.push(buttonHtml(event.meetLink, t.emailMeetButton, true));
-  buttons.push(buttonHtml(event.calendarUrl, t.emailCalendarButton, false));
+  buttons.push(buttonHtml(event.calendarUrl, t.emailCalendarButton, true));
   buttons.push(buttonHtml(event.eventUrl, t.emailViewEventButton, false));
 
   const html = emailShell({
@@ -179,7 +169,6 @@ export function buildInviteEmail(input: EmailBuildInput): BuiltEmail {
     `${t.emailWhenLabel}: ${when}`,
     `${t.emailWhereLabel}: ${where}`,
   ];
-  if (event.meetLink) textLines.push(`${t.emailOnlineLabel}: ${event.meetLink}`);
   textLines.push(`${t.emailGamesLabel}: ${gamesText}`);
   textLines.push(`${t.emailOrganizerLabel}: ${event.organizerName}`);
   if (event.description) textLines.push('', event.description);

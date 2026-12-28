@@ -37,7 +37,7 @@ test.describe('Experiență mobilă iOS (390×844, Safari iPhone)', () => {
     await mobileNav.getByRole('link', { name: 'Jocuri', exact: true }).click();
     await expect(page).toHaveURL(/\/jocuri$/);
     await expect(page.getByRole('heading', { name: 'Jocurile din catalog' })).toBeVisible();
-    await expect(page.locator('article.neo-card')).toHaveCount(70);
+    await expect(page.locator('article.neo-card')).toHaveCount(396);
     await expect(page.locator('#mobile-nav')).toHaveCount(0);
     await expectNoHorizontalOverflow(page);
 

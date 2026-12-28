@@ -3,7 +3,6 @@ import type { Locale } from '@/i18n/config';
 export type ChannelStatus = 'pending' | 'sent' | 'failed' | 'skipped';
 export type EventStatus = 'active' | 'cancelled';
 export type CalendarStatus = 'skipped' | 'created' | 'failed' | 'deleted';
-export type MeetLinkSource = 'manual' | 'google';
 
 export interface EventParticipantView {
   id: string;
@@ -32,8 +31,6 @@ export interface EventDetail {
   timeZone: string;
   locationName: string;
   locationAddress: string;
-  meetLink: string | null;
-  meetLinkSource: MeetLinkSource | null;
   googleCalendarUrl: string | null;
   calendarStatus: CalendarStatus;
   calendarError: string | null;
@@ -59,7 +56,6 @@ export interface EventListItem {
   endsAt: string;
   timeZone: string;
   locationName: string;
-  meetLink: string | null;
   isPublic: boolean;
   status: EventStatus;
   locale: Locale;
@@ -81,7 +77,6 @@ export interface NotificationSummary {
   sms: { sent: number; failed: number; skipped: number; pending: number };
   calendarStatus: CalendarStatus;
   calendarError?: string | null;
-  meetLink?: string | null;
 }
 
 export interface MaskedContact {

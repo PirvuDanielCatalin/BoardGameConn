@@ -10,7 +10,6 @@ import type {
   EventParticipantView,
   EventStatus,
   EventViewer,
-  MeetLinkSource,
 } from './event-types';
 import { maskEmail, maskPhone } from './event-types';
 
@@ -23,8 +22,6 @@ export interface EventRecord {
   timeZone: string;
   locationName: string;
   locationAddress: string;
-  meetLink: string | null;
-  meetLinkSource: MeetLinkSource | null;
   googleEventId: string | null;
   googleCalendarId: string | null;
   googleHtmlLink: string | null;
@@ -70,7 +67,6 @@ export interface NewEventRecord {
   timeZone: string;
   locationName: string;
   locationAddress: string;
-  meetLink: string | null;
   isPublic: boolean;
   locale: Locale;
   organizerId: string | null;
@@ -100,8 +96,6 @@ interface EventRow {
   time_zone: string;
   location_name: string;
   location_address: string;
-  meet_link: string | null;
-  meet_link_source: string | null;
   google_event_id: string | null;
   google_calendar_id: string | null;
   google_html_link: string | null;
@@ -152,8 +146,6 @@ CREATE TABLE IF NOT EXISTS events (
   time_zone TEXT NOT NULL,
   location_name TEXT NOT NULL,
   location_address TEXT NOT NULL DEFAULT '',
-  meet_link TEXT,
-  meet_link_source TEXT,
   google_event_id TEXT,
   google_calendar_id TEXT,
   google_html_link TEXT,
@@ -247,8 +239,6 @@ function mapEventRow(row: EventRow): EventRecord {
     timeZone: row.time_zone,
     locationName: row.location_name,
     locationAddress: row.location_address,
-    meetLink: row.meet_link,
-    meetLinkSource: (row.meet_link_source as MeetLinkSource | null) ?? null,
     googleEventId: row.google_event_id,
     googleCalendarId: row.google_calendar_id,
     googleHtmlLink: row.google_html_link,
@@ -306,11 +296,11 @@ export function insertEvent(
   const insertEventStmt = db.prepare(`
     INSERT INTO events (
       id, title, description, starts_at, ends_at, time_zone, location_name, location_address,
-      meet_link, is_public, status, locale, organizer_id, organizer_key_hash, organizer_name,
+      is_public, status, locale, organizer_id, organizer_key_hash, organizer_name,
       organizer_email, send_invites, created_at, updated_at
     ) VALUES (
       @id, @title, @description, @startsAt, @endsAt, @timeZone, @locationName, @locationAddress,
-      @meetLink, @isPublic, 'active', @locale, @organizerId, @organizerKeyHash, @organizerName,
+      @isPublic, 'active', @locale, @organizerId, @organizerKeyHash, @organizerName,
       @organizerEmail, @sendInvites, @createdAt, @updatedAt
     )
   `);
@@ -332,7 +322,6 @@ export function insertEvent(
       timeZone: event.timeZone,
       locationName: event.locationName,
       locationAddress: event.locationAddress,
-      meetLink: event.meetLink,
       isPublic: event.isPublic ? 1 : 0,
       locale: event.locale,
       organizerId: event.organizerId,
@@ -447,8 +436,6 @@ export function getEventDetail(id: string, viewer?: EventViewer | null): EventDe
     timeZone: event.timeZone,
     locationName: event.locationName,
     locationAddress: event.locationAddress,
-    meetLink: event.meetLink,
-    meetLinkSource: event.meetLinkSource,
     googleCalendarUrl: event.googleHtmlLink,
     calendarStatus: event.calendarStatus,
     calendarError: canManage ? event.calendarError : null,
@@ -476,7 +463,6 @@ function toListItem(event: EventRecord, games: string[], participantCount: numbe
     endsAt: event.endsAt,
     timeZone: event.timeZone,
     locationName: event.locationName,
-    meetLink: event.meetLink,
     isPublic: event.isPublic,
     status: event.status,
     locale: event.locale,
@@ -545,8 +531,6 @@ export interface CalendarUpdate {
   googleHtmlLink?: string | null;
   calendarStatus?: CalendarStatus;
   calendarError?: string | null;
-  meetLink?: string | null;
-  meetLinkSource?: MeetLinkSource | null;
 }
 
 export function updateEventCalendar(id: string, update: CalendarUpdate): void {
@@ -558,8 +542,6 @@ export function updateEventCalendar(id: string, update: CalendarUpdate): void {
     googleHtmlLink: 'google_html_link',
     calendarStatus: 'calendar_status',
     calendarError: 'calendar_error',
-    meetLink: 'meet_link',
-    meetLinkSource: 'meet_link_source',
   };
   for (const key of Object.keys(update) as (keyof CalendarUpdate)[]) {
     const column = map[key];

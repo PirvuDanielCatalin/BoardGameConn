@@ -18,7 +18,6 @@ import {
   Sparkles,
   UserPlus,
   Users,
-  Video,
 } from 'lucide-react';
 import { GAMES } from '@/data/games';
 import { getLocalizedGame, getLocalizedGames } from '@/data/localize';
@@ -370,22 +369,22 @@ export default async function HomePage() {
 
               <div className="mt-4 grid grid-cols-3 gap-2">
                 <div className="flex flex-col items-center gap-1 rounded-xl border-2 border-ink/15 bg-paper px-2 py-2.5 text-center">
-                  <Video className="h-4 w-4 text-teal" aria-hidden="true" />
-                  <span className="text-[11px] font-extrabold text-ink">Google Meet</span>
-                </div>
-                <div className="flex flex-col items-center gap-1 rounded-xl border-2 border-ink/15 bg-paper px-2 py-2.5 text-center">
-                  <CalendarDays className="h-4 w-4 text-terra" aria-hidden="true" />
+                  <CalendarDays className="h-4 w-4 text-teal" aria-hidden="true" />
                   <span className="text-[11px] font-extrabold text-ink">Calendar</span>
                 </div>
                 <div className="flex flex-col items-center gap-1 rounded-xl border-2 border-ink/15 bg-paper px-2 py-2.5 text-center">
-                  <Mail className="h-4 w-4 text-forest" aria-hidden="true" />
+                  <Mail className="h-4 w-4 text-terra" aria-hidden="true" />
                   <span className="text-[11px] font-extrabold text-ink">Email</span>
+                </div>
+                <div className="flex flex-col items-center gap-1 rounded-xl border-2 border-ink/15 bg-paper px-2 py-2.5 text-center">
+                  <MessageSquare className="h-4 w-4 text-forest" aria-hidden="true" />
+                  <span className="text-[11px] font-extrabold text-ink">SMS</span>
                 </div>
               </div>
 
               <p className="mt-4 flex items-center justify-center gap-1.5 text-[11px] font-bold text-muted">
                 <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
-                Email · .ics · Google Meet · SMS
+                Email · .ics · Calendar · SMS
               </p>
             </div>
 

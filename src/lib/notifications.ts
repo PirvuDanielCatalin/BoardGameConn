@@ -61,8 +61,7 @@ async function createCalendarForEvent(event: EventRecord, gameNames: string[], b
     name: participant.name,
   }));
   const description = buildEventCalendarDescription(event, gameNames, baseUrl);
-  const manualMeet = event.meetLinkSource === 'manual' || (event.meetLink && event.meetLinkSource !== 'google');
-  const location = [formatEventLocation(event), manualMeet ? event.meetLink : null].filter(Boolean).join(' · ');
+  const location = formatEventLocation(event);
 
   try {
     const result = await createGoogleCalendarEvent({
@@ -74,7 +73,6 @@ async function createCalendarForEvent(event: EventRecord, gameNames: string[], b
       endsAt: event.endsAt,
       timeZone: event.timeZone,
       attendees,
-      createMeet: !event.meetLink,
       sendUpdates: event.sendInvites && attendees.length > 0,
     });
     updateEventCalendar(event.id, {
@@ -83,8 +81,6 @@ async function createCalendarForEvent(event: EventRecord, gameNames: string[], b
       googleHtmlLink: result.htmlLink,
       calendarStatus: 'created',
       calendarError: null,
-      meetLink: event.meetLink ?? result.meetLink,
-      meetLinkSource: event.meetLink ? 'manual' : result.meetLink ? 'google' : null,
     });
   } catch (error) {
     updateEventCalendar(event.id, {
@@ -198,10 +194,7 @@ async function sendInviteToParticipant(
   await Promise.all(tasks);
 }
 
-/**
- * Trimite notificările complete pentru un eveniment nou: creează evenimentul în
- * Google Calendar (cu Meet generat dacă nu există link manual) și trimite email + SMS.
- */
+/** Trimite notificările complete pentru un eveniment nou: creează evenimentul în Google Calendar și trimite email + SMS. */
 export async function runEventNotifications(eventId: string, baseUrl: string): Promise<void> {
   const event = getEventRecord(eventId);
   if (!event) return;
@@ -233,7 +226,6 @@ export async function retryEventNotifications(eventId: string, baseUrl: string):
 
   if (event.calendarStatus === 'failed' || (event.calendarStatus === 'skipped' && getGoogleConfig())) {
     const gameNames = getLocalizedGameNames(getEventGames(eventId), event.locale);
-    // Dacă evenimentul are deja link Meet generat de Google, îl păstrăm la recreare.
     await createCalendarForEvent(event, gameNames, baseUrl);
     event = getEventRecord(eventId);
     if (!event) return;

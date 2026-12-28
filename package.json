@@ -2,7 +2,7 @@
   "name": "boardgameconn",
   "version": "1.0.0",
   "private": true,
-  "description": "Colecția mea de board games, cu programări, Google Meet și Google Calendar.",
+  "description": "Colecția mea de board games, cu profil public, programări Google Calendar, email și SMS.",
   "engines": {
     "node": ">=22.0.0"
   },

@@ -44,8 +44,8 @@ describe('conținutul notificărilor de eveniment', () => {
     const ro = buildEventCalendarDescription(makeEvent(), ['UNO', 'Azul'], 'https://bgc.ro');
     expect(ro).toContain('Jocuri: UNO, Azul');
     expect(ro).toContain('Organizator: Andrei Popescu');
-    expect(ro).toContain('Google Meet: https://meet.google.com/abc-defg-hij');
     expect(ro).toContain('Pagina evenimentului: https://bgc.ro/evenimente/evt_test_123');
+    expect(ro).not.toContain('Meet');
 
     const en = buildEventCalendarDescription(
       makeEvent({ locale: 'en', description: '' }),
@@ -57,7 +57,7 @@ describe('conținutul notificărilor de eveniment', () => {
     expect(en).toContain('Event page: https://bgc.ro/evenimente/evt_test_123');
   });
 
-  it('construiește linkul Google Calendar cu jocuri, organizator și Meet', () => {
+  it('construiește linkul Google Calendar cu jocuri și organizator', () => {
     const url = buildGoogleCalendarUrlForEvent(makeEvent(), ['UNO', 'Azul'], 'https://bgc.ro');
     const params = new URL(url).searchParams;
     expect(params.get('action')).toBe('TEMPLATE');
@@ -67,19 +67,19 @@ describe('conținutul notificărilor de eveniment', () => {
     expect(params.get('details')).toContain('Andrei Popescu');
     expect(params.get('details')).toContain('https://bgc.ro/evenimente/evt_test_123');
     expect(params.get('location')).toContain('Acasă la Andrei');
-    expect(params.get('location')).toContain('https://meet.google.com/abc-defg-hij');
+    expect(params.get('location')).not.toContain('Meet');
   });
 
-  it('generează mesajul SMS în română și engleză, cu sau fără Meet', () => {
-    const withMeetRo = buildSmsBody(makeEvent());
-    expect(withMeetRo).toContain('Invitație la „Seară de jocuri”');
-    expect(withMeetRo).toContain('Acasă la Andrei');
-    expect(withMeetRo).toContain('Meet: https://meet.google.com/abc-defg-hij');
+  it('generează mesajul SMS în română și engleză', () => {
+    const ro = buildSmsBody(makeEvent());
+    expect(ro).toContain('Invitație la „Seară de jocuri”');
+    expect(ro).toContain('Acasă la Andrei');
+    expect(ro).not.toContain('Meet');
 
-    const withoutMeetEn = buildSmsBody(makeEvent({ locale: 'en', meetLink: null }));
-    expect(withoutMeetEn).toContain('Invitation to “Seară de jocuri”');
-    expect(withoutMeetEn).not.toContain('Meet:');
-    expect(withoutMeetEn).toContain('Acasă la Andrei');
+    const en = buildSmsBody(makeEvent({ locale: 'en' }));
+    expect(en).toContain('Invitation to “Seară de jocuri”');
+    expect(en).toContain('Acasă la Andrei');
+    expect(en).not.toContain('Meet');
   });
 
   it('construiește fișierul ICS de invitație cu participanții cu email', () => {
@@ -96,7 +96,7 @@ describe('conținutul notificărilor de eveniment', () => {
     expect(unfolded).toContain('UID:boardgameconn-evt_test_123@boardgameconn');
     expect(unfolded).toContain('SUMMARY:Seară de jocuri');
     expect(unfolded).toContain('LOCATION:Acasă la Andrei\\, Str. Jocurilor 7\\, București');
-    expect(unfolded).toContain('URL:https://meet.google.com/abc-defg-hij');
+    expect(unfolded).toContain('URL:https://bgc.ro/evenimente/evt_test_123');
     expect(unfolded).toContain('ORGANIZER;CN=Andrei Popescu:mailto:andrei@example.com');
     expect(unfolded).toContain('ATTENDEE;CN=Maria Ionescu;ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION;RSVP=TRUE:mailto:maria@example.com');
     expect(unfolded).toContain('ATTENDEE;CN=Ion Pop;ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION;RSVP=TRUE:mailto:ion@example.com');
@@ -126,7 +126,7 @@ describe('conținutul notificărilor de eveniment', () => {
     expect(info.games).toEqual(['UNO', 'Cărți de joc']);
     expect(info.eventUrl).toBe('https://bgc.ro/evenimente/evt_test_123');
     expect(info.calendarUrl).toContain('calendar.google.com');
-    expect(info.meetLink).toBe('https://meet.google.com/abc-defg-hij');
+    expect(info.eventUrl).toBe('https://bgc.ro/evenimente/evt_test_123');
   });
 
   it('formatează ziua și intervalul orar în email', () => {
@@ -145,9 +145,9 @@ describe('conținutul notificărilor de eveniment', () => {
     expect(ro.subject).toBe('Invitație: Seară de jocuri');
     expect(ro.html).toContain('Ai fost invitat(ă)!');
     expect(ro.html).toContain('Andrei Popescu te invită la „Seară de jocuri”.');
-    expect(ro.html).toContain('Intră pe Google Meet');
+    expect(ro.html).not.toContain('Google Meet');
     expect(ro.html).toContain('Adaugă în Google Calendar');
-    expect(ro.html).toContain('https://meet.google.com/abc-defg-hij');
+    expect(ro.html).toContain(info.eventUrl);
     expect(ro.text).toContain('Maria');
     expect(ro.text).toContain('Jocuri: UNO · Azul');
     expect(ro.text).toContain('boardgameconn.ics');
@@ -158,7 +158,6 @@ describe('conținutul notificărilor de eveniment', () => {
         locale: 'en',
         games: ['UNO', 'Playing Cards'],
         description: '',
-        meetLink: null,
       }),
     });
     expect(en.subject).toBe('Invitation: Seară de jocuri');

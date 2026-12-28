@@ -97,7 +97,6 @@ export async function POST(request: Request) {
         timeZone: input.timeZone,
         locationName: input.locationName,
         locationAddress: input.locationAddress ?? '',
-        meetLink: input.meetLink ?? null,
         isPublic: input.isPublic ?? true,
         locale,
         organizerId: viewer.userId ?? null,

@@ -63,6 +63,26 @@ export function Header() {
   const authControl = auth.isLoaded ? (
     auth.clerkEnabled && auth.isSignedIn ? (
       <div className="flex items-center gap-2">
+        {auth.user?.username ? (
+          <Link
+            href={`/profil/${encodeURIComponent(auth.user.username)}`}
+            title={t('header.publicProfile')}
+            aria-label={t('header.publicProfile')}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border-2 border-ink bg-paper text-ink transition hover:bg-mustard"
+          >
+            <UserRound className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        ) : (
+          <button
+            type="button"
+            onClick={auth.openProfile}
+            title={t('header.publicProfileMissing')}
+            aria-label={t('header.publicProfileMissing')}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border-2 border-ink bg-paper text-ink transition hover:bg-mustard"
+          >
+            <UserRound className="h-4 w-4" aria-hidden="true" />
+          </button>
+        )}
         <UserButton />
       </div>
     ) : auth.isSignedIn ? (
