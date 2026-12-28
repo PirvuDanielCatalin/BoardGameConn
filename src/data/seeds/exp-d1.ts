@@ -1,8 +1,8 @@
 import type { NewGameSeed } from '../game-seed';
 
 /**
- * Carcassonne – expansiunile 1–5 în ediția revizuită 2025 (regulament v3.1).
- * Fiecare intrare este o extensie separată și necesită jocul de bază Carcassonne.
+ * Carcassonne – expansions 1–5 in the revised 2025 edition (ruleset v3.1).
+ * Each entry is a separate expansion and requires the Carcassonne base game.
  */
 export const EXP_D1_SEEDS: NewGameSeed[] = [
   {

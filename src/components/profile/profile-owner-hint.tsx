@@ -5,7 +5,7 @@ import { ArrowRight } from 'lucide-react';
 import { useAppAuth } from '@/components/providers/auth';
 import { useI18n } from '@/i18n/client';
 
-/** Afișează scurtătura către colecție doar când vizitatorul este proprietarul profilului. */
+/** Shows the collection shortcut only when the visitor is the profile's owner. */
 export function ProfileOwnerHint({ username }: { username: string }) {
   const { t } = useI18n();
   const { isSignedIn, user } = useAppAuth();

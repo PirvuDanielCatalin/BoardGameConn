@@ -1,6 +1,6 @@
 import { readClerkCollections, type CollectionsMap } from './collections';
 
-/** Profilul public expus de BoardGameConn — fără email, telefon sau alte date private. */
+/** The public profile exposed by BoardGameConn — no email, phone or other private data. */
 export interface PublicProfile {
   id: string;
   username: string;
@@ -24,7 +24,7 @@ const PROFILE_CACHE_TTL_MS = 60_000;
 
 const profileCache = new Map<string, { profile: PublicProfile; expiresAt: number }>();
 
-/** Util în teste sau după modificarea cheilor de mediu. */
+/** Useful in tests or after changing the environment keys. */
 export function clearPublicProfileCache(): void {
   profileCache.clear();
 }
@@ -39,8 +39,8 @@ function nonEmptyString(value: unknown): string | null {
 }
 
 /**
- * Transformă răspunsul Clerk într-un profil public sigur. Citește colecția exclusiv
- * din `unsafeMetadata.boardGameConn.collections` — cheile Crystalica nu sunt atinse.
+ * Transforms the Clerk response into a safe public profile. Reads the collection exclusively
+ * from `unsafeMetadata.boardGameConn.collections` — Crystalica's keys are not touched.
  */
 export function parseClerkPublicProfile(raw: unknown, fallbackUsername: string): PublicProfile | null {
   if (typeof raw !== 'object' || raw === null) return null;
@@ -66,8 +66,8 @@ export function parseClerkPublicProfile(raw: unknown, fallbackUsername: string):
 }
 
 /**
- * Caută un utilizator Clerk după username prin Clerk Backend API, la fel ca în Crystalica.
- * Cheia secretă rămâne exclusiv pe server; fără configurare Clerk profilul nu există.
+ * Looks up a Clerk user by username through the Clerk Backend API, just as in Crystalica.
+ * The secret key stays exclusively on the server; without a Clerk configuration the profile does not exist.
  */
 export async function fetchPublicProfile(username: string): Promise<PublicProfile | null> {
   const secretKey = process.env.CLERK_SECRET_KEY?.trim();

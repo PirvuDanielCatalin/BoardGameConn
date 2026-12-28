@@ -4,7 +4,7 @@ import { Check, Heart, Library, Loader2, LogIn } from 'lucide-react';
 import { useI18n } from '@/i18n/client';
 import { useCollections } from '@/components/providers/collections';
 
-/** Butoanele mari de colecție / wishlist din pagina unui joc. */
+/** The large collection / wishlist buttons from a game's page. */
 export function CollectionActions({ slug, gameName }: { slug: string; gameName: string }) {
   const { t } = useI18n();
   const collections = useCollections();

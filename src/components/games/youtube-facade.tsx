@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { ExternalLink, Play } from 'lucide-react';
 import { useI18n } from '@/i18n/client';
 
-/** Facade YouTube: încarcă iframe-ul doar după apăsarea butonului Play. */
+/** YouTube facade: loads the iframe only after the Play button is pressed. */
 export function YouTubeFacade({
   id,
   title,

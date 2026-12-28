@@ -1,9 +1,9 @@
 /**
- * Dicționarul română — limba implicită a aplicației.
- * Cheile sunt plate și grupate pe zone cu prefix (ex. `games.*`, `eventNew.*`).
+ * The Romanian dictionary — the application's default language.
+ * Keys are flat and grouped by area with a prefix (e.g. `games.*`, `eventNew.*`).
  */
 export const ro = {
-  // ── Comune ────────────────────────────────────────────────────────────────
+  // ── Common ─────────────────────────────────────────────────────────────────
   'common.appName': 'BoardGameConn',
   'common.tagline': 'Colecția ta de jocuri, serile tale cu prietenii.',
   'meta.title': 'BoardGameConn — Jocuri bune. Seri și mai bune.',
@@ -33,7 +33,7 @@ export const ro = {
   'common.no': 'Nu',
   'common.optional': 'opțional',
 
-  // ── Navigație & header ────────────────────────────────────────────────────
+  // ── Navigation & header ───────────────────────────────────────────────────
   'nav.home': 'Acasă',
   'nav.games': 'Jocuri',
   'nav.collection': 'Colecție',
@@ -53,7 +53,7 @@ export const ro = {
   'header.language': 'Limbă',
   'header.account': 'Cont',
 
-  // ── Banner demo ───────────────────────────────────────────────────────────
+  // ── Demo banner ───────────────────────────────────────────────────────────
   'demoBanner.text':
     'Mod demo: datele se salvează doar în acest browser. Conectează Clerk pentru cont real și colecție sincronizată.',
   'demoBanner.dismiss': 'Ascunde mesajul',
@@ -77,7 +77,7 @@ export const ro = {
   'footer.rights': 'Proiect personal, făcut pentru serile reușite.',
   'footer.languageNote': 'Disponibil în română și engleză',
 
-  // ── Acasă ─────────────────────────────────────────────────────────────────
+  // ── Home ──────────────────────────────────────────────────────────────────
   'home.eyebrow': 'Colecția ta · Serile tale',
   'home.titleLine1': 'Jocuri bune.',
   'home.titleLine2': 'Seri și mai bune.',
@@ -141,7 +141,7 @@ export const ro = {
   'home.finalCtaPrimary': 'Începe cu jocurile',
   'home.finalCtaSecondary': 'Creează un eveniment',
 
-  // ── Catalog jocuri ────────────────────────────────────────────────────────
+  // ── Game catalog ──────────────────────────────────────────────────────────
   'games.eyebrow': 'Catalog',
   'games.title': 'Jocurile din catalog',
   'games.subtitle':
@@ -183,7 +183,7 @@ export const ro = {
   'games.addedToCollectionToast': 'Adăugat în colecție',
   'games.filterPanelAria': 'Filtrele catalogului',
 
-  // ── Card joc & colecție (butoane) ─────────────────────────────────────────
+  // ── Game card & collection (buttons) ──────────────────────────────────────
   'gameCard.playersShort': '{players} juc.',
   'gameCard.videoBadge': 'Video',
   'gameCard.open': 'Vezi regulile',
@@ -196,7 +196,7 @@ export const ro = {
   'gameCard.collectionAria': 'Colecția mea: {game}',
   'gameCard.wishlistAria': 'Wishlist: {game}',
 
-  // ── Detaliu joc ───────────────────────────────────────────────────────────
+  // ── Game detail ───────────────────────────────────────────────────────────
   'gameDetail.backToGames': 'Toate jocurile',
   'gameDetail.quickFacts': 'Fișă rapidă',
   'gameDetail.contents': 'Cuprins',
@@ -235,7 +235,7 @@ export const ro = {
   'gameDetail.complexityScale': 'Complexitate {value} din 5',
   'gameDetail.youtubeLink': 'Vezi pe YouTube: {title}',
 
-  // ── Colecție ──────────────────────────────────────────────────────────────
+  // ── Collection ────────────────────────────────────────────────────────────
   'collection.eyebrow': 'Raftul tău',
   'collection.title': 'Colecția mea',
   'collection.subtitle': 'Jocurile pe care le ai pe raft și cele pe care le vânezi.',
@@ -264,7 +264,7 @@ export const ro = {
   'collection.wishlistCta': 'Vezi wishlistul',
   'collection.collectionCta': 'Vezi colecția',
 
-  // ── Listă evenimente ──────────────────────────────────────────────────────
+  // ── Event list ────────────────────────────────────────────────────────────
   'events.eyebrow': 'Seri de jocuri',
   'events.title': 'Evenimente',
   'events.subtitle': 'Vezi evenimentele publice sau pe cele la care ești organizator.',
@@ -293,7 +293,7 @@ export const ro = {
   'events.noUpcoming': 'Momentan nu sunt evenimente viitoare.',
   'events.pastBadge': 'Încheiat',
 
-  // ── Formular eveniment nou ────────────────────────────────────────────────
+  // ── New event form ────────────────────────────────────────────────────────
   'eventNew.eyebrow': 'Organizează',
   'eventNew.title': 'Creează un eveniment',
   'eventNew.subtitle': 'Alege data, locul și participanții. Trimitem invitațiile pe email, calendar și SMS, în limita serviciilor configurate.',
@@ -363,7 +363,7 @@ export const ro = {
   'eventNew.rateLimited': 'Prea multe evenimente create într-un timp scurt. Încearcă din nou peste câteva minute.',
   'eventNew.authError': 'Sesiunea de autentificare nu a putut fi verificată. Reîncarcă pagina și încearcă din nou.',
 
-  // ── Detaliu eveniment ─────────────────────────────────────────────────────
+  // ── Event detail ──────────────────────────────────────────────────────────
   'eventDetail.loading': 'Se încarcă evenimentul…',
   'eventDetail.notFoundTitle': 'Evenimentul nu a fost găsit',
   'eventDetail.notFoundText': 'Linkul poate fi greșit sau evenimentul nu mai există.',
@@ -440,7 +440,7 @@ export const ro = {
   'eventDetail.retryHint': 'Notificările netrimise (neconfigurate sau eșuate) pot fi încercate din nou dacă serviciile sunt configurate.',
   'eventDetail.finished': 'Încheiat',
 
-  // ── Profil public ─────────────────────────────────────────────────────────
+  // ── Public profile ────────────────────────────────────────────────────────
   'profile.eyebrow': 'Profil public',
   'profile.metaDescription': 'Colecția de board games și lista de dorințe ale lui {name} pe BoardGameConn.',
   'profile.notFoundMetaTitle': 'Profil negăsit',
@@ -456,7 +456,7 @@ export const ro = {
   'profile.backToSite': 'Înapoi la BoardGameConn',
   'profile.avatarAlt': 'Fotografia de profil a lui {name}',
 
-  // ── API (mesaje de eroare localizate) ─────────────────────────────────────
+  // ── API (localized error messages) ───────────────────────────────────────
   'api.eventNotFound': 'Evenimentul nu a fost găsit.',
   'api.forbidden': 'Nu ai permisiunea să modifici acest eveniment.',
   'api.invalidJson': 'Corpul cererii nu este un JSON valid.',
@@ -494,7 +494,7 @@ export const ro = {
   'pwa.offlineNow': 'Fără conexiune',
   'pwa.onlineNow': 'Conexiune restabilită',
 
-  // ── Cont demo ─────────────────────────────────────────────────────────────
+  // ── Demo account ──────────────────────────────────────────────────────────
   'demoAuth.title': 'Cont demo',
   'demoAuth.text': 'În modul demo nu există cont real: numele și emailul se salvează doar în acest browser și sunt folosite ca date de organizator.',
   'demoAuth.nameLabel': 'Nume',

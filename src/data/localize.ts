@@ -3,8 +3,9 @@ import { GAME_CONTENT_EN } from './content-en';
 import { GAMES, getGameBySlug, type Game } from './games';
 
 /**
- * Întoarce jocul cu textele în limba cerută. Structura (slug, jucători, durată, artă,
- * video) rămâne comună; câmpurile editoriale sunt înlocuite cu traducerea engleză.
+ * Returns the game with texts in the requested language. The structure (slug, players,
+ * duration, art, video) stays shared; the editorial fields are replaced with the English
+ * translation.
  */
 export function localizeGame(game: Game, locale: Locale): Game {
   if (locale !== 'en') return game;
@@ -26,7 +27,7 @@ export function getLocalizedGame(slug: string, locale: Locale): Game | undefined
   return game ? localizeGame(game, locale) : undefined;
 }
 
-/** Textul „2–10 jucători” / „2–10 players”, cu singular corect. */
+/** The text "2–10 players" / "2–10 jucători", with the correct singular form. */
 export function formatPlayersForLocale(
   players: Game['players'],
   locale: Locale,
@@ -51,14 +52,14 @@ export function formatYearForLocale(year: number | undefined, locale: Locale): s
   return locale === 'en' ? 'Traditional' : 'Tradițional';
 }
 
-/** Punctajul de complexitate (1–5) tradus în etichetă scurtă. */
+/** The complexity score (1–5) translated into a short label. */
 export function complexityTierLabel(complexity: number, locale: Locale): string {
   if (complexity <= 2) return locale === 'en' ? 'Easy' : 'Ușor';
   if (complexity === 3) return locale === 'en' ? 'Medium' : 'Mediu';
   return locale === 'en' ? 'Heavy' : 'Greu';
 }
 
-/** Potrivirea pentru căutare ține cont de nume, descriere, categorii și aliasuri. */
+/** Search matching takes into account name, description, categories and aliases. */
 export function searchGames(games: Game[], query: string): Game[] {
   const needle = query.trim().toLowerCase();
   if (!needle) return games;

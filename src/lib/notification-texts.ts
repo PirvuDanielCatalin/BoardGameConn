@@ -1,6 +1,6 @@
 import type { Locale } from '@/i18n/config';
 
-/** Textele invitațiilor (email, SMS, calendar, .ics) în limba evenimentului. */
+/** The invitation texts (email, SMS, calendar, .ics) in the event's language. */
 export interface NotificationTexts {
   inviteSubject: string;
   emailHeading: string;

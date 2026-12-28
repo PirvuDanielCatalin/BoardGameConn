@@ -54,7 +54,7 @@ async function writeClipboard(text: string): Promise<void> {
       return;
     }
   } catch {
-    // încercăm fallback-ul
+    // try the fallback
   }
   const textarea = document.createElement('textarea');
   textarea.value = text;
@@ -294,7 +294,7 @@ export function EventDetailView({ id, initialCreated = false }: Props) {
     }
   };
 
-  /* ── Stări de încărcare / eroare ─────────────────────────────────────── */
+  /* ── Loading / error states ───────────────────────────────────────────── */
 
   if (loading && !event) {
     return (

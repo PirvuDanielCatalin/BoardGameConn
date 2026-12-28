@@ -3,7 +3,7 @@
 import { LOCALES, LOCALE_SHORT_LABELS, type Locale } from '@/i18n/config';
 import { useI18n } from '@/i18n/client';
 
-/** Comutatorul RO / EN — salvează preferința în cookie și reîmprospătează server components. */
+/** The RO / EN switcher — saves the preference in a cookie and refreshes server components. */
 export function LanguageSwitcher({ className = '' }: { className?: string }) {
   const { locale, setLocale, t, isPending } = useI18n();
   return (

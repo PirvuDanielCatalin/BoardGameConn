@@ -214,7 +214,7 @@ function createConnection(): Database.Database {
 
 const globalForDb = globalThis as unknown as { __bgcDb?: Database.Database };
 
-/** Conexiune SQLite proprie (lazy, reutilizată între requesturi în același proces). */
+/** Dedicated SQLite connection (lazy, reused between requests in the same process). */
 export function getDb(): Database.Database {
   if (!globalForDb.__bgcDb || !globalForDb.__bgcDb.open) {
     globalForDb.__bgcDb = createConnection();
@@ -286,7 +286,7 @@ function mapParticipantRow(row: ParticipantRow): ParticipantRecord {
   };
 }
 
-/** Salvăm evenimentul, jocurile și participanții într-o singură tranzacție. */
+/** We save the event, games and participants in a single transaction. */
 export function insertEvent(
   event: NewEventRecord,
   games: string[],
@@ -374,7 +374,7 @@ export function getParticipantRecord(id: string): ParticipantRecord | null {
   return row ? mapParticipantRow(row) : null;
 }
 
-/** Verifică dacă vizitatorul (Clerk sau cheie de organizator) poate administra evenimentul. */
+/** Checks whether the visitor (Clerk or organizer key) can administer the event. */
 export function isEventOrganizer(
   event: Pick<EventRecord, 'organizerId' | 'organizerKeyHash'>,
   viewer: EventViewer | null | undefined,
@@ -473,7 +473,7 @@ function toListItem(event: EventRecord, games: string[], participantCount: numbe
   };
 }
 
-/** Evenimente publice viitoare sau în desfășurare (nu includ anulate sau ascunse). */
+/** Public upcoming or in-progress events (excludes cancelled or hidden ones). */
 export function listPublicEvents(now: Date = new Date(), limit = 60): EventListItem[] {
   const db = getDb();
   const rows = db
@@ -493,7 +493,7 @@ export function listPublicEvents(now: Date = new Date(), limit = 60): EventListI
   });
 }
 
-/** Evenimentele create de organizatorul curent (Clerk și/sau cheia acestui dispozitiv). */
+/** Events created by the current organizer (Clerk and/or this device's key). */
 export function listOrganizerEvents(
   viewer: Pick<EventViewer, 'userId' | 'organizerKeyHash'>,
   limit = 80,

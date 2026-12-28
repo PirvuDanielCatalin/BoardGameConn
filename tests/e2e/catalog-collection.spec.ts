@@ -111,20 +111,20 @@ test.describe('Catalog, pagini de joc și colecția personală', () => {
     await page.getByRole('button', { name: 'Resetează filtrele' }).first().click();
     await expect(page.locator('article.neo-card')).toHaveCount(396);
 
-    // Alias cu diacritice → Cărți de joc (Șeptică)
+    // Alias with diacritics → "Cărți de joc" (Șeptică)
     await page.fill('#games-search', 'șeptică');
     await expect(page.locator('article.neo-card')).toHaveCount(1);
     await page.locator('article.neo-card a[href="/jocuri/carti-de-joc"]').last().click();
     await expect(page).toHaveURL(/\/jocuri\/carti-de-joc$/);
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Cărți de joc');
 
-    // Filtru doar colecție (gol la început) → niciun rezultat
+    // Collection-only filter (empty at first) → no results
     await page.goto('/jocuri');
     await waitForHydration(page);
     await page.getByRole('checkbox', { name: 'Doar în colecția mea' }).check();
     await expect(page.getByRole('heading', { name: 'Niciun joc găsit' })).toBeVisible();
 
-    // Filtru durată + complexitate
+    // Duration + complexity filter
     await page.getByRole('checkbox', { name: 'Doar în colecția mea' }).uncheck();
     await page.selectOption('#filter-time', '30');
     await page.selectOption('#filter-complexity', 'easy');
@@ -158,7 +158,7 @@ test.describe('Catalog, pagini de joc și colecția personală', () => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Saboteur 2');
     await expect(page.getByRole('button', { name: /Rulează videoclipul/ })).toBeVisible();
 
-    // Facade YouTube: iframe-ul se încarcă doar după click, fără rețea externă obligatorie.
+    // YouTube facade: the iframe loads only after the click, with no mandatory external network.
     await page.getByRole('button', { name: /Rulează videoclipul/ }).click();
     await expect(page.locator('iframe[src*="youtube-nocookie.com/embed/qfUbNAMcgdQ"]')).toBeVisible();
   });
@@ -180,7 +180,7 @@ test.describe('Catalog, pagini de joc și colecția personală', () => {
     const stored = await page.evaluate(() => window.localStorage.getItem('bgc:collections'));
     expect(JSON.parse(stored ?? '{}')).toEqual({ azul: 'p', wingspan: 'w' });
 
-    // Persistă după reload și în colecție
+    // Persists after reload and in the collection
     await page.goto('/colectie');
     await waitForHydration(page);
     await expect(page.getByRole('heading', { name: 'Colecția mea' })).toBeVisible();
@@ -193,7 +193,7 @@ test.describe('Catalog, pagini de joc și colecția personală', () => {
     await expect(page.locator('#collection-panel article.neo-card')).toHaveCount(1);
     await expect(page.locator('#collection-panel')).toContainText('Wingspan');
 
-    // Mută Wingspan în colecție (rămâne pe tabul Wishlist, acum gol)
+    // Moves Wingspan into the collection (stays on the Wishlist tab, now empty)
     await page.getByRole('button', { name: 'Mută în colecție' }).click();
     await expect(page.locator('#collection-panel')).toContainText('Wishlistul e gol');
     await page.getByRole('tab', { name: /În colecție/ }).click();
@@ -203,7 +203,7 @@ test.describe('Catalog, pagini de joc și colecția personală', () => {
     const storedAfterMove = await page.evaluate(() => window.localStorage.getItem('bgc:collections'));
     expect(JSON.parse(storedAfterMove ?? '{}')).toEqual({ azul: 'p', wingspan: 'p' });
 
-    // Scoate Azul din colecție
+    // Removes Azul from the collection
     await page.getByRole('button', { name: 'Scoate: Azul' }).click();
     await expect(page.locator('#collection-panel article.neo-card')).toHaveCount(1);
     await expect(page.getByText('Ai 1 din 396 jocuri din catalog în colecție.')).toBeVisible();
@@ -213,7 +213,7 @@ test.describe('Catalog, pagini de joc și colecția personală', () => {
     await expect(page.locator('#collection-panel article.neo-card')).toHaveCount(1);
     await expect(page.locator('#collection-panel')).toContainText('Wingspan');
 
-    // Catalogul filtrează după colecția salvată
+    // The catalog filters by the saved collection
     await page.goto('/jocuri');
     await waitForHydration(page);
     await page.getByRole('checkbox', { name: 'Doar în colecția mea' }).check();

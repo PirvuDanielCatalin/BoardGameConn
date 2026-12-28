@@ -11,7 +11,7 @@ export function getDictionary(locale: Locale): Dictionary {
   return DICTIONARIES[locale] ?? DICTIONARIES[DEFAULT_LOCALE];
 }
 
-/** Înlocuiește placeholderele `{nume}` dintr-un șablon. */
+/** Replaces the `{name}` placeholders in a template. */
 export function formatTemplate(template: string, vars?: Record<string, string | number>): string {
   if (!vars) return template;
   return template.replace(/\{(\w+)\}/g, (match, key: string) => {

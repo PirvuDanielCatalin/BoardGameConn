@@ -76,7 +76,7 @@ test.describe('Experiență mobilă iOS (390×844, Safari iPhone)', () => {
       expect(item.fontSize, `font-size prea mic pentru ${item.id}`).toBeGreaterThanOrEqual(16);
     }
 
-    // Meniul mobil rămâne utilizabil și în pagina formularului
+    // The mobile menu stays usable on the form page too
     await page.getByRole('button', { name: 'Deschide meniul' }).click();
     await expect(page.locator('#mobile-nav')).toBeVisible();
     await expectNoHorizontalOverflow(page);

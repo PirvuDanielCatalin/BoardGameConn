@@ -215,7 +215,7 @@ describe('limitarea ratelor', () => {
     expect(blocked.remaining).toBe(0);
     expect(blocked.retryAfterSeconds).toBeGreaterThan(0);
     expect(blocked.retryAfterSeconds).toBeLessThanOrEqual(60);
-    // Altă cheie nu este afectată.
+    // Another key is not affected.
     expect(checkRateLimit('alt:ip', 2, 60_000).ok).toBe(true);
   });
 

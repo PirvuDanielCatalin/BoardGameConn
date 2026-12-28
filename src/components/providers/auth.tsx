@@ -64,12 +64,12 @@ async function buildHeaders(
     const token = await getToken();
     if (token) headers.Authorization = `Bearer ${token}`;
   } catch {
-    // token indisponibil — rămâne autentificarea prin cheia de organizator
+    // token unavailable — authentication via the organizer key still applies
   }
   return headers;
 }
 
-/* ───────────────────────── Mod demo (fără Clerk) ───────────────────────── */
+/* ───────────────────────── Demo mode (without Clerk) ───────────────────────── */
 
 export function DemoAuthProvider({ children }: { children: ReactNode }) {
   const t = useT();

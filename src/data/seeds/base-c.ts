@@ -1,6 +1,6 @@
 import type { NewGameSeed } from '../game-seed';
 
-/** Jocuri de bază adăugate în al treilea lot: Monopoly, Werewolf, Mafia, Unstable Unicorns. */
+/** Base games added in the third batch: Monopoly, Werewolf, Mafia, Unstable Unicorns. */
 export const BASE_C_SEEDS: NewGameSeed[] = [
   {
     slug: 'monopoly',

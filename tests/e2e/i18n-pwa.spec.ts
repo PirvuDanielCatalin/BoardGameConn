@@ -21,7 +21,7 @@ test.describe('Comutarea limbii RO ↔ EN și PWA', () => {
     const cookies = await context.cookies();
     expect(cookies.find((cookie) => cookie.name === 'bgc_lang')?.value).toBe('en');
 
-    // Persistă după reload și pe alte pagini
+    // Persists after reload and on other pages
     await page.reload();
     await waitForHydration(page);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
@@ -33,7 +33,7 @@ test.describe('Comutarea limbii RO ↔ EN și PWA', () => {
     await expect(page.getByText('2–10 players').first()).toBeVisible();
     await expect(page.getByRole('button', { name: /Rulează videoclipul/ })).toHaveCount(0);
 
-    // Formularul și validarea sunt în engleză
+    // The form and validation are in English
     await page.goto('/evenimente/nou');
     await waitForHydration(page);
     await expect(page.getByRole('heading', { level: 1, name: 'Create an event' })).toBeVisible();
@@ -46,7 +46,7 @@ test.describe('Comutarea limbii RO ↔ EN și PWA', () => {
     await expect(page.getByText('Choose at least one game.').first()).toBeVisible();
     await expect(page.getByText('Add at least one participant.').first()).toBeVisible();
 
-    // Comută înapoi în română din header
+    // Switches back to Romanian from the header
     await page.getByRole('button', { name: 'RO', exact: true }).first().click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'ro');
     await expect(page.getByRole('heading', { level: 1, name: 'Creează un eveniment' })).toBeVisible();
@@ -114,7 +114,7 @@ test.describe('Comutarea limbii RO ↔ EN și PWA', () => {
     await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute('href', '/apple-touch-icon.png');
     expect(await page.locator('link[rel="apple-touch-startup-image"]').count()).toBeGreaterThanOrEqual(8);
 
-    // În build-ul de producție, service worker-ul se înregistrează și preia controlul.
+    // In the production build, the service worker is registered and takes control.
     const swReady = await page.evaluate(async () => {
       const registration = await navigator.serviceWorker.ready;
       return { scope: registration.scope, active: Boolean(registration.active) };
@@ -122,7 +122,7 @@ test.describe('Comutarea limbii RO ↔ EN și PWA', () => {
     expect(swReady.active).toBe(true);
     expect(swReady.scope).toContain('http://127.0.0.1');
 
-    // Pagina /offline este disponibilă și fără rețea după ce SW a preluat controlul.
+    // The /offline page is available even without a network once the SW has taken control.
     await page.reload();
     await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
     await page.waitForTimeout(500);

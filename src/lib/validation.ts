@@ -109,7 +109,7 @@ function emptyToUndefined(value: unknown): unknown {
   return value;
 }
 
-/** Curăță numărul și îl aduce la format E.164 acolo unde este evident (ex. 07xx -> +407xx). */
+/** Cleans the number and normalizes it to E.164 format where it is obvious (e.g. 07xx -> +407xx). */
 export function normalizePhone(raw: string): string {
   let value = raw.trim().replace(/[\s\-().]/g, '');
   if (value.startsWith('00')) value = '+' + value.slice(2);
@@ -136,8 +136,8 @@ export function isValidHttpUrl(raw: string): boolean {
 }
 
 /**
- * Construiește schemele zod pentru limba cerută. Mesajele de eroare sunt localizate,
- * iar clientul trimite limba prin headerul `x-bgc-locale`.
+ * Builds the zod schemas for the requested language. The error messages are localized,
+ * and the client sends the language through the `x-bgc-locale` header.
  */
 export function createValidation(locale: Locale = 'ro') {
   const m = VALIDATION_MESSAGES[locale] ?? VALIDATION_MESSAGES.ro;
@@ -216,7 +216,7 @@ export function createValidation(locale: Locale = 'ro') {
         .max(MAX_PARTICIPANTS, m.participantsMax),
     })
     .superRefine((value, ctx) => {
-      // Formatul de bază și fusul orar sunt validate de câmpurile individuale.
+      // The base format and the time zone are validated by the individual fields.
       if (!DATE_RE.test(value.date) || !TIME_RE.test(value.time) || !isValidTimeZone(value.timeZone)) {
         return;
       }
@@ -236,7 +236,7 @@ export function createValidation(locale: Locale = 'ro') {
   return { participantInputSchema, eventInputSchema };
 }
 
-// Schemele implicite (română) — păstrate pentru compatibilitate și testele existente.
+// The default schemas (Romanian) — kept for compatibility and existing tests.
 const defaultValidation = createValidation('ro');
 export const participantInputSchema = defaultValidation.participantInputSchema;
 export const eventInputSchema = defaultValidation.eventInputSchema;
@@ -264,7 +264,7 @@ export function isEventInput(value: unknown): value is EventInput {
   return eventInputSchema.safeParse(value).success;
 }
 
-/** Calculează începutul și sfârșitul evenimentului în UTC, din câmpurile local-date/time + fus orar. */
+/** Computes the event's start and end in UTC, from the local date/time fields + time zone. */
 export function computeEventWindow(input: Pick<EventInput, 'date' | 'time' | 'timeZone' | 'durationMinutes'>): {
   startsAt: Date;
   endsAt: Date;

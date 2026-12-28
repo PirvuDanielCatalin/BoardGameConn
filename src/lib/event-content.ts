@@ -7,7 +7,7 @@ import { buildGoogleCalendarUrl, generateIcs } from './ics';
 import { getNotificationTexts } from './notification-texts';
 import { formatEventDateShort, formatTimeInTimeZone } from './timezone';
 
-/** Numele localizate ale jocurilor alese (ignoră slugurile necunoscute). */
+/** The localized names of the chosen games (ignores unknown slugs). */
 export function getLocalizedGameNames(slugs: string[], locale: Locale): string[] {
   return slugs
     .map((slug) => getGameBySlug(slug))
@@ -23,7 +23,7 @@ export function getEventPageUrl(eventId: string, baseUrl: string): string {
   return `${baseUrl.replace(/\/+$/, '')}/evenimente/${eventId}`;
 }
 
-/** Descrierea trimisă în Google Calendar. */
+/** The description sent to Google Calendar. */
 export function buildEventCalendarDescription(
   event: EventRecord,
   gameNames: string[],
@@ -66,7 +66,7 @@ export interface BuildIcsOptions {
   variant?: 'invite' | 'cancel';
 }
 
-/** Fișierul .ics complet al evenimentului (invitație sau anulare). */
+/** The complete .ics file for the event (invitation or cancellation). */
 export function buildEventIcs(
   event: EventRecord,
   gameNames: string[],
@@ -106,7 +106,7 @@ export function buildEventIcs(
   });
 }
 
-/** Mesajul SMS scurt (cu dată compactă și locație). */
+/** The short SMS message (with a compact date and location). */
 export function buildSmsBody(
   event: Pick<EventRecord, 'title' | 'startsAt' | 'endsAt' | 'timeZone' | 'locationName' | 'locale'>,
 ): string {
@@ -121,7 +121,7 @@ export function buildSmsBody(
   });
 }
 
-/** Toate datele de care are nevoie șablonul de email (inclusiv numele localizate ale jocurilor). */
+/** All the data the email template needs (including the localized names of the games). */
 export function buildEmailEventInfo(
   event: EventRecord,
   gameSlugs: string[],

@@ -14,7 +14,7 @@ for (const suffix of ['', '-wal', '-shm', '-journal']) {
   rmSync(`${dbPath}${suffix}`, { force: true });
 }
 
-// Integrările sunt dezactivate explicit în mediul de test (mod demo, fără apeluri externe).
+// The integrations are explicitly disabled in the test environment (demo mode, no external calls).
 const SANITIZED_KEYS = [
   'NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY',
   'CLERK_SECRET_KEY',

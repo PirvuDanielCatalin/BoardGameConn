@@ -28,7 +28,7 @@ import { LIGRETTO_SEEDS } from './seeds/ligretto';
 import { ESCAPE_ROOM_SEEDS } from './seeds/escape-room';
 import { DUEL_SEEDS } from './seeds/duel';
 
-/** Extensiile și jocurile adăugate ulterior catalogului inițial de 14 jocuri. */
+/** The expansions and games added later to the initial catalog of 14 games. */
 export const NEW_SEEDS: NewGameSeed[] = [
   ...BASE_A_SEEDS,
   ...BASE_B_SEEDS,

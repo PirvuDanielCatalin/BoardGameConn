@@ -6,7 +6,7 @@ import { useI18n } from '@/i18n/client';
 import { useAppAuth } from '@/components/providers/auth';
 import { DEMO_BANNER_STORAGE, readFlag, writeFlag } from '@/lib/client-storage';
 
-/** Banner afișat doar în modul demo (Clerk neconfigurat), cu posibilitatea de a-l ascunde. */
+/** Banner shown only in demo mode (Clerk unconfigured), with the option to hide it. */
 export function DemoBanner() {
   const { t } = useI18n();
   const { clerkEnabled, isLoaded } = useAppAuth();

@@ -17,7 +17,7 @@ export interface RateLimitResult {
   retryAfterSeconds: number;
 }
 
-/** Limitare simplă în memorie (fereastră glisantă) — suficientă pentru o instanță proprie. */
+/** Simple in-memory rate limiting (sliding window) — sufficient for a self-hosted instance. */
 export function checkRateLimit(key: string, limit: number, windowMs: number): RateLimitResult {
   const store = getStore();
   const now = Date.now();
@@ -32,7 +32,7 @@ export function checkRateLimit(key: string, limit: number, windowMs: number): Ra
   bucket.timestamps.push(now);
   store.set(key, bucket);
 
-  // Curățăm ocazional bucket-urile expirate ca să nu crească la nesfârșit.
+  // We occasionally clean up expired buckets so the store does not grow unbounded.
   if (store.size > 2000) {
     for (const [bucketKey, value] of store) {
       if (value.timestamps.length === 0 || now - (value.timestamps.at(-1) ?? 0) > windowMs) {

@@ -1465,7 +1465,7 @@ export function normalizeSlug(input: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
-/** Rezolvă un slug canonic sau un alias (inclusiv „wyrmspan”, „carcassonne”, „șeptică”) la jocul potrivit. */
+/** Resolves a canonical slug or an alias (including "wyrmspan", "carcassonne", "șeptică") to the matching game. */
 export function resolveGameSlug(input: string): string | null {
   const raw = input.toLowerCase().trim();
   if (BY_SLUG.has(raw)) return raw;

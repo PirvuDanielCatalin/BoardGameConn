@@ -24,7 +24,7 @@ function safeSet(key: string, value: string): void {
   try {
     window.localStorage.setItem(key, value);
   } catch {
-    // localStorage poate fi indisponibil; aplicația continuă în memorie.
+    // localStorage may be unavailable; the application continues in memory.
   }
 }
 
@@ -32,11 +32,11 @@ function safeRemove(key: string): void {
   try {
     window.localStorage.removeItem(key);
   } catch {
-    // ignorăm
+    // ignore
   }
 }
 
-/** Generează o cheie de organizator (32 de octeți aleatori, base64url). */
+/** Generates an organizer key (32 random bytes, base64url). */
 export function generateOrganizerKey(): string {
   const bytes = new Uint8Array(32);
   if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
@@ -51,7 +51,7 @@ export function generateOrganizerKey(): string {
   return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
 }
 
-/** Cheia de organizator a acestui dispozitiv (persistată în localStorage). */
+/** This device's organizer key (persisted in localStorage). */
 export function ensureOrganizerKey(): string {
   if (typeof window === 'undefined') return '';
   const existing = safeGet(ORGANIZER_KEY_STORAGE);

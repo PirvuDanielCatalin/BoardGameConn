@@ -31,7 +31,7 @@ interface CollectionsContextValue {
   error: string | null;
   storageMode: CollectionStorageMode;
   getState: (slug: string) => CollectionState | null;
-  /** Setează starea cerută sau o șterge dacă jocul are deja starea respectivă. */
+  /** Sets the requested state or clears it if the game already has that state. */
   toggle: (slug: string, kind: CollectionState) => Promise<void> | void;
   clearError: () => void;
 }
@@ -51,14 +51,14 @@ async function persistClerkCollections(
   previous: CollectionsMap,
   next: CollectionsMap,
 ): Promise<ClerkUserResource> {
-  // Izolat în unsafeMetadata.boardGameConn.collections — cheile de nivel superior
-  // folosite de Crystalica (`collections`, `followed`) rămân complet neatinse.
+  // Isolated in unsafeMetadata.boardGameConn.collections — top-level keys
+  // used by Crystalica (`collections`, `followed`) remain completely untouched.
   return user.updateMetadata(buildClerkCollectionsUpdate(previous, next));
 }
 
 /**
- * Providerul de colecție: în modul Clerk salvează în `unsafeMetadata.boardGameConn.collections`
- * (izolat de datele Crystalica din `unsafeMetadata.collections`), în modul demo salvează local.
+ * Collection provider: in Clerk mode it saves to `unsafeMetadata.boardGameConn.collections`
+ * (isolated from Crystalica data in `unsafeMetadata.collections`), in demo mode it saves locally.
  */
 export function CollectionsProvider({
   clerkUser,
@@ -83,7 +83,7 @@ export function CollectionsProvider({
 
   const storageMode: CollectionStorageMode = clerkMode ? (signedIn ? 'clerk' : 'signed-out') : 'demo';
 
-  // Încărcare inițială / schimbare cont.
+  // Initial load / account change.
   const clerkUserId = clerkUser?.id ?? null;
   useEffect(() => {
     if (clerkMode) {
@@ -165,7 +165,7 @@ export function CollectionsProvider({
   return <CollectionsContext.Provider value={value}>{children}</CollectionsContext.Provider>;
 }
 
-/** Stratul Clerk care citește utilizatorul curent și îl pasează providerului de colecție. */
+/** The Clerk layer that reads the current user and passes it to the collection provider. */
 export function ClerkCollectionsLayer({ children }: { children: ReactNode }) {
   const { user, isLoaded } = useUser();
   return (
@@ -175,7 +175,7 @@ export function ClerkCollectionsLayer({ children }: { children: ReactNode }) {
   );
 }
 
-/** Stratul demo (fără Clerk): colecția se păstrează local în browser. */
+/** The demo layer (without Clerk): the collection is stored locally in the browser. */
 export function DemoCollectionsLayer({ children }: { children: ReactNode }) {
   return <CollectionsProvider>{children}</CollectionsProvider>;
 }

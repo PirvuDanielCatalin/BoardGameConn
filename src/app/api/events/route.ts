@@ -62,7 +62,7 @@ export async function POST(request: Request) {
       viewerResult.tokenInvalid &&
       Boolean(process.env.CLERK_SECRET_KEY?.trim())
     ) {
-      // Tokenul a fost trimis dar nu poate fi verificat: nu creăm un eveniment „orfan”.
+      // The token was sent but cannot be verified: we do not create an "orphan" event.
       return apiError(locale, 'AUTH_ERROR', apiMessage(locale, 'api.authError'), { status: 401 });
     }
 

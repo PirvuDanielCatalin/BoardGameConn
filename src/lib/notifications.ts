@@ -26,7 +26,7 @@ import { getNotificationTexts } from './notification-texts';
 import { sendSms } from './sms';
 import { formatEventDateShort, formatTimeInTimeZone } from './timezone';
 
-/** Rulează în paralel cel mult `limit` promisiuni. */
+/** Runs at most `limit` promises in parallel. */
 async function runPool<T>(items: T[], limit: number, worker: (item: T) => Promise<void>): Promise<void> {
   let index = 0;
   const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
@@ -42,7 +42,7 @@ function isCancellationFromGoogle(event: EventRecord): boolean {
   return event.calendarStatus === 'created' || event.calendarStatus === 'deleted';
 }
 
-/** Șterge / marchează ca să nu mai trimită nimic participanților fără contact. */
+/** Deletes / marks so nothing is sent to participants without contact. */
 function markParticipantSkipped(participant: ParticipantRecord): void {
   updateParticipantEmail(participant.id, { status: 'skipped', provider: null, error: null });
   updateParticipantSms(participant.id, { status: 'skipped', provider: null, error: null });
@@ -90,7 +90,7 @@ async function createCalendarForEvent(event: EventRecord, gameNames: string[], b
   }
 }
 
-/** Trimite invitația pe email și SMS unui participant (folosește stările curente din DB). */
+/** Sends the invitation by email and SMS to a participant (uses the current states from the DB). */
 async function sendInviteToParticipant(
   event: EventRecord,
   participant: ParticipantRecord,
@@ -129,7 +129,7 @@ async function sendInviteToParticipant(
                 error: null,
               });
             } else if (calendarCreated) {
-              // Google Calendar a trimis deja invitația către participant.
+              // Google Calendar has already sent the invitation to the participant.
               updateParticipantEmail(participant.id, {
                 status: 'sent',
                 provider: 'google-calendar',
@@ -194,7 +194,7 @@ async function sendInviteToParticipant(
   await Promise.all(tasks);
 }
 
-/** Trimite notificările complete pentru un eveniment nou: creează evenimentul în Google Calendar și trimite email + SMS. */
+/** Sends the full notifications for a new event: creates the event in Google Calendar and sends email + SMS. */
 export async function runEventNotifications(eventId: string, baseUrl: string): Promise<void> {
   const event = getEventRecord(eventId);
   if (!event) return;
@@ -219,7 +219,7 @@ export async function runEventNotifications(eventId: string, baseUrl: string): P
   );
 }
 
-/** Reîncearcă doar canalele care nu au fost trimise cu succes (și crearea în calendar dacă a eșuat). */
+/** Retries only the channels that were not sent successfully (and the calendar creation if it failed). */
 export async function retryEventNotifications(eventId: string, baseUrl: string): Promise<void> {
   let event = getEventRecord(eventId);
   if (!event || !event.sendInvites || event.status === 'cancelled') return;
@@ -241,8 +241,8 @@ export async function retryEventNotifications(eventId: string, baseUrl: string):
 }
 
 /**
- * Anulează evenimentul: îl marchează anulat, șterge din Google Calendar (Google trimite
- * notificările de anulare) și trimite emailuri/SMS-uri de anulare prin Resend/Twilio.
+ * Cancels the event: marks it as cancelled, deletes it from Google Calendar (Google sends
+ * the cancellation notifications) and sends cancellation emails/SMSes via Resend/Twilio.
  */
 export async function cancelEventNotifications(eventId: string, baseUrl: string): Promise<void> {
   const existing = getEventRecord(eventId);
@@ -263,7 +263,7 @@ export async function cancelEventNotifications(eventId: string, baseUrl: string)
       });
     }
   } else if (existing.calendarStatus === 'created') {
-    // Evenimentul fusese creat în Google, dar integrarea nu mai este configurată.
+    // The event had been created in Google, but the integration is no longer configured.
     updateEventCalendar(eventId, {
       calendarStatus: 'failed',
       calendarError: 'Google Calendar nu este configurat pentru ștergere.',
@@ -360,5 +360,5 @@ export async function cancelEventNotifications(eventId: string, baseUrl: string)
   });
 }
 
-// Re-export util pentru testele care vor să verifice URL-ul de calendar al unui eveniment.
+// A useful re-export for tests that want to verify the calendar URL of an event.
 export { buildGoogleCalendarUrlForEvent };

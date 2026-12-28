@@ -2,7 +2,7 @@ import { formatTemplate, getDictionary, type DictionaryKey, type Translator } fr
 import type { Locale } from '@/i18n/config';
 import { createValidation, firstZodMessage, summarizeZodIssues, type IssueSummary } from './validation';
 
-/** Răspuns JSON de eroare localizat, cu detalii pe câmpuri. */
+/** Localized JSON error response, with per-field details. */
 export interface ApiErrorBody {
   error: string;
   code: string;
@@ -36,7 +36,7 @@ export function zodErrorResponse(locale: Locale, error: Parameters<typeof summar
   });
 }
 
-/** Extrage limba din header (`x-bgc-locale`) sau din corp; fallback română. */
+/** Extracts the language from the header (`x-bgc-locale`) or from the body; fallback is Romanian. */
 export function readRequestLocale(request: Request, body?: unknown): Locale {
   const header = request.headers.get('x-bgc-locale');
   if (header === 'en' || header === 'ro') return header;

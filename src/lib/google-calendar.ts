@@ -20,7 +20,7 @@ export interface CalendarAttendee {
 }
 
 export interface CreateCalendarEventInput {
-  /** ID-ul intern al evenimentului BoardGameConn (folosit pentru idempotență / diagnostic). */
+  /** The internal ID of the BoardGameConn event (used for idempotency / diagnostics). */
   eventId: string;
   title: string;
   description: string;
@@ -73,13 +73,13 @@ async function readGoogleError(response: Response): Promise<string> {
     if (typeof data.error === 'string') return data.error;
     if (data.error?.message) return data.error.message;
   } catch {
-    // ignorăm erorile de parsare
+    // ignore parsing errors
   }
   try {
     const text = await response.text();
     if (text) return text.slice(0, 300);
   } catch {
-    // ignorăm
+    // ignore
   }
   return `HTTP ${response.status}`;
 }
@@ -89,7 +89,7 @@ interface GoogleEventResponse {
   htmlLink?: string;
 }
 
-/** Creează evenimentul în Google Calendar și trimite invitațiile participanților (`sendUpdates=all`). */
+/** Creates the event in Google Calendar and sends the participant invitations (`sendUpdates=all`). */
 export async function createGoogleCalendarEvent(
   input: CreateCalendarEventInput,
 ): Promise<CalendarEventResult> {
@@ -147,7 +147,7 @@ export async function createGoogleCalendarEvent(
   };
 }
 
-/** Șterge evenimentul din Google Calendar și trimite notificările de anulare (sendUpdates=all). */
+/** Deletes the event from Google Calendar and sends the cancellation notifications (sendUpdates=all). */
 export async function deleteGoogleCalendarEvent(
   googleEventId: string,
   calendarIdOverride?: string | null,

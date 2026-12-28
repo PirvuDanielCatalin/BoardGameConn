@@ -8,7 +8,7 @@ export interface SeedBrief {
   name: string;
   aliases?: string[];
   kind?: SeedKind;
-  /** Numele jocului de bază necesar pentru extensii. */
+  /** The base game name required for expansions. */
   requires?: string;
   players?: { min: number; max: number };
   playTime?: { min: number; max: number };

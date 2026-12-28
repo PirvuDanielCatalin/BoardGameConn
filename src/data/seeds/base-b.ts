@@ -1,6 +1,6 @@
 import type { NewGameSeed } from '../game-seed';
 
-/** Jocuri de bază adăugate în al doilea lot: Saboteur: The Lost Mines, Pandemic, Poker, Taboo, Alias. */
+/** Base games added in the second batch: Saboteur: The Lost Mines, Pandemic, Poker, Taboo, Alias. */
 export const BASE_B_SEEDS: NewGameSeed[] = [
   {
     slug: 'saboteur-lost-mines',

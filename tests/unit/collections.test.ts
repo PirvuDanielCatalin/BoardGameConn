@@ -95,7 +95,7 @@ describe('colecția personală (spațiu izolat Clerk unsafeMetadata.boardGameCon
       }),
     ).toEqual({ uno: 'p', azul: 'w' });
 
-    // Cheia de nivel superior `collections` aparține Crystalica și nu este interpretată.
+    // The top-level `collections` key belongs to Crystalica and is not interpreted.
     expect(readClerkCollections({ collections: { uno: 'p' } })).toEqual({});
     expect(readClerkCollections({ boardGameConn: { collections: 'uno:p,ruby:w,azul:w' } })).toEqual({
       uno: 'p',
@@ -144,7 +144,7 @@ describe('colecția personală (spațiu izolat Clerk unsafeMetadata.boardGameCon
       nested: { ok: true },
       boardGameConn: { other: 1, collections: { uno: 'p', azul: 'w' } },
     });
-    // Obiectul original nu este mutat.
+    // The original object is not mutated.
     expect(existing.collections).toBe('amethyst:p,ruby:w');
     expect(existing[CLERK_METADATA_KEY]).toEqual({ other: 1 });
     expect(withCollectionsMetadata(null, { uno: 'p' })).toEqual({

@@ -112,21 +112,21 @@ export function EventForm({ games }: { games: Game[] }) {
   const summaryRef = useRef<HTMLDivElement>(null);
   const firstMount = useRef(true);
 
-  // Detectează fusul orar al browserului după hidratare.
+  // Detects the browser time zone after hydration.
   useEffect(() => {
     if (timeZoneTouched.current) return;
     const detected = detectBrowserTimeZone();
     if (isValidTimeZone(detected)) setTimeZone(detected);
   }, []);
 
-  // Precompletează organizatorul din contul conectat (Clerk sau demo).
+  // Pre-fills the organizer from the connected account (Clerk or demo).
   useEffect(() => {
     if (!auth.isLoaded) return;
     if (auth.user?.name) setOrganizerName((value) => value || auth.user?.name || '');
     if (auth.user?.email) setOrganizerEmail((value) => value || auth.user?.email || '');
   }, [auth.isLoaded, auth.user]);
 
-  // Curăță erorile la schimbarea limbii (mesajele sunt localizate).
+  // Clears errors when the language changes (messages are localized).
   useEffect(() => {
     if (firstMount.current) {
       firstMount.current = false;
@@ -260,7 +260,7 @@ export function EventForm({ games }: { games: Game[] }) {
     }
     const mapped = buildParticipantErrors(rawIssues, rowsForSubmit);
 
-    // Mesaje specifice pentru câmpurile goale / reguli de business.
+    // Specific messages for empty fields / business rules.
     if (!title.trim()) mapped.title = t('eventNew.titleRequired');
     if (!date) mapped.date = t('eventNew.dateRequired');
     if (!time) mapped.time = t('eventNew.timeRequired');
@@ -324,7 +324,7 @@ export function EventForm({ games }: { games: Game[] }) {
       try {
         document.cookie = `${LOCALE_COOKIE}=${locale}; Path=/; Max-Age=31536000; SameSite=Lax`;
       } catch {
-        // cookie-ul poate fi indisponibil; limba rămâne în contextul client
+        // the cookie may be unavailable; the language stays in the client context
       }
       router.push(`/evenimente/${data.event.id}?created=1`);
     } catch (error) {
@@ -388,7 +388,7 @@ export function EventForm({ games }: { games: Game[] }) {
             ) : null}
           </div>
 
-          {/* 1. Detalii */}
+          {/* 1. Details */}
           <section className="neo-card bg-cream p-5 sm:p-7">
             <div className="flex items-center gap-3">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-mustard font-display text-base font-extrabold text-ink shadow-hard-sm">
@@ -540,7 +540,7 @@ export function EventForm({ games }: { games: Game[] }) {
             </div>
           </section>
 
-          {/* 2. Loc */}
+          {/* 2. Location */}
           <section className="neo-card bg-cream p-5 sm:p-7">
             <div className="flex items-center gap-3">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-teal font-display text-base font-extrabold text-paper shadow-hard-sm">
@@ -619,7 +619,7 @@ export function EventForm({ games }: { games: Game[] }) {
             </div>
           </section>
 
-          {/* 3. Jocuri */}
+          {/* 3. Games */}
           <section className="neo-card bg-cream p-5 sm:p-7">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
@@ -698,7 +698,7 @@ export function EventForm({ games }: { games: Game[] }) {
             ) : null}
           </section>
 
-          {/* 4. Participanți */}
+          {/* 4. Participants */}
           <section className="neo-card bg-cream p-5 sm:p-7">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
@@ -844,7 +844,7 @@ export function EventForm({ games }: { games: Game[] }) {
             </div>
           </section>
 
-          {/* 5. Organizator */}
+          {/* 5. Organizer */}
           <section className="neo-card bg-cream p-5 sm:p-7">
             <div className="flex items-center gap-3">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-berry font-display text-base font-extrabold text-cream shadow-hard-sm">

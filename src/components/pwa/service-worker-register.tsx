@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 
-/** Înregistrează service worker-ul doar în build-ul de producție, pe web (nu în Capacitor). */
+/** Registers the service worker only in the production build, on the web (not in Capacitor). */
 export function ServiceWorkerRegister() {
   useEffect(() => {
     if (process.env.NODE_ENV !== 'production') return;

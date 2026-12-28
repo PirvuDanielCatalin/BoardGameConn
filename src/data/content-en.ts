@@ -2,8 +2,8 @@ import type { Game } from './games';
 import { NEW_SEEDS } from './catalog-seeds';
 
 /**
- * Conținutul localizat în engleză pentru fiecare joc (cheie = slug canonic).
- * Câmpurile lipsă (ex. players, playTime, youtube) rămân cele comune din `games.ts`.
+ * The English localized content for each game (key = canonical slug).
+ * Missing fields (e.g. players, playTime, youtube) keep the shared ones from `games.ts`.
  */
 export type GameContentOverride = Partial<
   Pick<

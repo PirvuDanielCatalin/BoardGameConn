@@ -16,7 +16,7 @@ export interface EmailEventInfo {
   locale: Locale;
   organizerName: string;
   organizerEmail?: string | null;
-  /** Numele localizate ale jocurilor alese. */
+  /** The localized names of the chosen games. */
   games: string[];
   eventUrl: string;
   calendarUrl: string;
@@ -38,7 +38,7 @@ function escapeHtml(value: string): string {
     .replace(/'/g, '&#39;');
 }
 
-/** „Sâmbătă, 24 decembrie 2026” / „Saturday, 24 December 2026” */
+/** Example: "Sâmbătă, 24 decembrie 2026" in Romanian / "Saturday, 24 December 2026" in English. */
 export function formatEventDay(isoDate: string, timeZone: string, locale: Locale): string {
   const date = new Date(isoDate);
   const formatted = new Intl.DateTimeFormat(INTL_LOCALES[locale], {
@@ -259,7 +259,7 @@ async function sendViaResend(params: {
         const data = (await response.json()) as { message?: string; error?: string };
         message = data.message ?? data.error ?? message;
       } catch {
-        // păstrăm mesajul HTTP
+        // keep the HTTP message
       }
       return { ok: false, error: `Resend: ${message}`.slice(0, 400) };
     }

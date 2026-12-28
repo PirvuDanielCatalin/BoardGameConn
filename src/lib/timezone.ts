@@ -33,7 +33,7 @@ export function detectBrowserTimeZone(): string {
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
     if (tz && isValidTimeZone(tz)) return tz;
   } catch {
-    // ignoră
+    // ignore
   }
   return DEFAULT_TIME_ZONE;
 }
@@ -74,8 +74,8 @@ function getDateTimeParts(date: Date, timeZone: string): DateTimeParts {
 }
 
 /**
- * Diferența dintre ora locală din `timeZone` și UTC, în milisecunde, pentru un moment dat.
- * Exemplu: Europa/București vara => +3h => 10800000.
+ * The difference between the local time in `timeZone` and UTC, in milliseconds, for a given moment.
+ * Example: Europe/Bucharest in summer => +3h => 10800000.
  */
 export function getTimeZoneOffsetMs(date: Date, timeZone: string): number {
   const parts = getDateTimeParts(date, timeZone);
@@ -111,9 +111,9 @@ export function parseTimeParts(timeStr: string): { hour: number; minute: number 
 }
 
 /**
- * Convertește o dată și oră locală dintr-un fus orar IANA în moment UTC.
- * Gestionează schimbările de oră (DST). Arunce eroare pentru orele inexistente
- * (ex. 02:30 în noaptea trecerii la ora de vară) și pentru datele invalide.
+ * Converts a local date and time from an IANA time zone into a UTC moment.
+ * Handles daylight saving changes (DST). Throws an error for non-existent times
+ * (e.g. 02:30 on the night of the switch to summer time) and for invalid dates.
  */
 export function zonedDateTimeToUtc(dateStr: string, timeStr: string, timeZone: string): Date {
   if (!isValidTimeZone(timeZone)) throw new Error('Fusul orar selectat nu este valid.');
@@ -122,12 +122,12 @@ export function zonedDateTimeToUtc(dateStr: string, timeStr: string, timeZone: s
 
   const wallClockAsUtc = Date.UTC(year, month - 1, day, hour, minute, 0, 0);
 
-  // Două iterații sunt suficiente pentru a stabiliza offset-ul în jurul schimbărilor de oră.
+  // Two iterations are enough to stabilize the offset around time changes.
   let guess = wallClockAsUtc - getTimeZoneOffsetMs(new Date(wallClockAsUtc), timeZone);
   const secondOffset = getTimeZoneOffsetMs(new Date(guess), timeZone);
   guess = wallClockAsUtc - secondOffset;
 
-  // Verificăm că ora locală rezultată este exact cea cerută (prinde orele inexistente DST).
+  // Verify that the resulting local time is exactly the one requested (catches non-existent DST times).
   const parts = getDateTimeParts(new Date(guess), timeZone);
   if (
     parts.year !== year ||
@@ -281,7 +281,7 @@ export function formatTimeZoneLabel(timeZone: string, locale: Locale = 'ro'): st
   }
 }
 
-/** Convert UTC ISO -> valoarea pentru `<input type="datetime-local">` în fusul orar al browserului. */
+/** Convert UTC ISO -> the value for `<input type="datetime-local">` in the browser's time zone. */
 export function toDateTimeLocalValue(isoDate: Date): string {
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${isoDate.getFullYear()}-${pad(isoDate.getMonth() + 1)}-${pad(isoDate.getDate())}T${pad(isoDate.getHours())}:${pad(isoDate.getMinutes())}`;

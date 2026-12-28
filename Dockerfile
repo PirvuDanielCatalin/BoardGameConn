@@ -1,10 +1,10 @@
 # syntax=docker/dockerfile:1
 
-# ── 1. Dependențe ────────────────────────────────────────────────────────────
+# ── 1. Dependencies ───────────────────────────────────────────────────────────
 FROM node:24-bookworm-slim AS deps
 WORKDIR /app
 
-# Unelte necesare doar dacă better-sqlite3 trebuie compilat din surse.
+# Tools only needed if better-sqlite3 must be compiled from source.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends python3 make g++ ca-certificates \
     && rm -rf /var/lib/apt/lists/*
@@ -20,7 +20,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-# Variabilele NEXT_PUBLIC_* nu sunt necesare la build: layout-ul le citește la runtime.
+# The NEXT_PUBLIC_* variables are not needed at build time: the layout reads them at runtime.
 RUN npm run build
 
 # ── 3. Runtime minimal ───────────────────────────────────────────────────────

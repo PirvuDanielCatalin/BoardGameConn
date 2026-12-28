@@ -22,7 +22,7 @@ test.describe('Evenimente: creare, notificări, listare publică și anulare', (
     await expect(page.getByText('Alege data evenimentului.').first()).toBeVisible();
     await expect(page).toHaveURL(/\/evenimente\/nou$/);
 
-    // Email invalid pentru participant
+    // Invalid email for the participant
     await fillEventForm(page, {
       title: 'Seară validare',
       date: futureDateISO(14),
@@ -74,12 +74,12 @@ test.describe('Evenimente: creare, notificări, listare publică și anulare', (
     await expect(page.locator('a[href^="/jocuri/uno"]')).toBeVisible();
     await expect(page.locator('a[href^="/jocuri/azul"]')).toBeVisible();
 
-    // Fără integrări configurate, toate canalele sunt „Neconfigurat”.
+    // Without configured integrations, all channels are "Unconfigured".
     await expect(page.getByText('Neconfigurat').first()).toBeVisible();
     await expect(page.getByText('Netrimis către calendar')).toBeVisible();
     await expect(page.getByText('0 trimise').first()).toBeVisible();
 
-    // Link .ics valabil
+    // Valid .ics link
     const icsResponse = await page.request.get(`/api/events/${eventId}/ics`);
     expect(icsResponse.status()).toBe(200);
     expect(icsResponse.headers()['content-type']).toContain('text/calendar');
@@ -89,11 +89,11 @@ test.describe('Evenimente: creare, notificări, listare publică și anulare', (
     expect(icsText).toContain(eventUrl);
     expect(icsText).not.toContain('Google Meet');
 
-    // Retrimitere notificări (rămân neconfigurate / sărite)
+    // Resend notifications (they remain unconfigured / skipped)
     await page.getByRole('button', { name: 'Retrimite notificările' }).click();
     await expect(page.getByText('Notificările au fost reprocesate.')).toBeVisible({ timeout: 15_000 });
 
-    // Vizualizare publică (fără cheia de organizator): datele de contact sunt mascate
+    // Public view (without the organizer key): the contact data is masked
     const guestContext = await browser.newContext();
     const guestPage = await guestContext.newPage();
     await guestPage.goto(eventUrl);
@@ -106,16 +106,16 @@ test.describe('Evenimente: creare, notificări, listare publică și anulare', (
     await expect(guestPage.getByText('Doar organizatorul poate administra acest eveniment.')).toBeVisible();
     await guestContext.close();
 
-    // Apare în lista publică
+    // Appears in the public list
     await page.goto('/evenimente');
     await expect(page.getByRole('heading', { name: 'Evenimente', exact: true })).toBeVisible();
     await expect(page.getByRole('link', { name: title, exact: true })).toBeVisible();
 
-    // Apare în „Evenimentele mele”
+    // Appears in "My events"
     await page.getByRole('tab', { name: /Evenimentele mele/ }).click();
     await expect(page.getByRole('link', { name: title, exact: true })).toBeVisible();
 
-    // Anulare din pagina evenimentului
+    // Cancellation from the event page
     await page.goto(eventUrl);
     await expect(page.getByRole('heading', { level: 1 })).toContainText(title);
     await page.getByRole('button', { name: 'Anulează evenimentul' }).click();
@@ -125,7 +125,7 @@ test.describe('Evenimente: creare, notificări, listare publică și anulare', (
     await expect(page.getByRole('button', { name: 'Anulează evenimentul' })).toHaveCount(0);
     await expect(page.getByText('Anulat').first()).toBeVisible();
 
-    // Nu mai apare în lista publică, dar rămâne în „Evenimentele mele”
+    // No longer appears in the public list, but remains in "My events"
     await page.goto('/evenimente');
     await expect(page.getByRole('heading', { name: 'Evenimente', exact: true })).toBeVisible();
     await expect(page.getByRole('link', { name: title, exact: true })).toHaveCount(0);

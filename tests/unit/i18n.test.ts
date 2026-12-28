@@ -68,7 +68,7 @@ describe('dicționarele RO/EN', () => {
       const enValue = (en as Record<string, string>)[key];
       if (roValue === enValue && !identicalWhitelist.has(key)) same.push(key);
     }
-    // Numele de jocuri și câteva etichete scurte pot coincide; restul trebuie tradus.
+    // Game names and a few short labels may match; the rest must be translated.
     expect(same.length, `Chei identice RO/EN: ${same.slice(0, 20).join(', ')}`).toBeLessThan(60);
   });
 
@@ -99,7 +99,7 @@ describe('dicționarele RO/EN', () => {
     expect(roT('nav.home')).not.toBe(enT('nav.home'));
     expect(getDictionary('en')['nav.home']).toBe('Home');
     expect(getDictionary('ro')['nav.home']).toBe('Acasă');
-    // fallback pentru o limbă necunoscută
+    // fallback for an unknown language
     expect(getDictionary('fr' as 'ro')).toBe(ro);
   });
 

@@ -15,7 +15,7 @@ async function exists(target) {
   }
 }
 
-/** Copiază shell-ul web local în `capacitor/www` (folosit ca fallback fără CAPACITOR_SERVER_URL). */
+/** Copies the local web shell into `capacitor/www` (used as a fallback without CAPACITOR_SERVER_URL). */
 export async function prepareCapacitorWebDir() {
   await rm(webDir, { recursive: true, force: true });
   await mkdir(webDir, { recursive: true });
@@ -23,7 +23,7 @@ export async function prepareCapacitorWebDir() {
   return webDir;
 }
 
-/** Pregătește shell-ul și afișează pașii următori pentru platformă. */
+/** Prepares the shell and prints the next steps for the platform. */
 export async function runPrepare(platform) {
   const webDirPath = await prepareCapacitorWebDir();
   const hasServerUrl = Boolean(process.env.CAPACITOR_SERVER_URL?.trim());

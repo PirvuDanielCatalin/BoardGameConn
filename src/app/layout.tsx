@@ -31,7 +31,7 @@ function resolveMetadataBase(): URL {
     try {
       return new URL(configured);
     } catch {
-      // URL invalid în configurare — folosim fallback-ul local.
+      // Invalid URL in configuration — we use the local fallback.
     }
   }
   return new URL('http://localhost:3000');

@@ -4,7 +4,7 @@ import { Download, Share, Smartphone, X } from 'lucide-react';
 import { useI18n } from '@/i18n/client';
 import { usePwa } from '@/components/providers/pwa';
 
-/** Card de instalare PWA (prompt nativ sau instrucțiuni iOS / Android). */
+/** PWA install card (native prompt or iOS / Android instructions). */
 export function InstallCard() {
   const { t } = useI18n();
   const { cardVisible, promptInstall, dismissInstall, canInstall, isIos } = usePwa();

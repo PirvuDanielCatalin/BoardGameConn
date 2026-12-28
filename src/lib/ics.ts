@@ -35,7 +35,7 @@ export function formatIcsUtc(date: string | Date): string {
   );
 }
 
-/** Escapează textul conform RFC 5545 (backslash, punct și virgulă, virgulă, linii noi). */
+/** Escapes text according to RFC 5545 (backslash, period and comma, comma, new lines). */
 export function escapeIcsText(value: string): string {
   return String(value)
     .replace(/\\/g, '\\\\')
@@ -44,7 +44,7 @@ export function escapeIcsText(value: string): string {
     .replace(/,/g, '\\,');
 }
 
-/** Împachetează o linie ICS la maximum 75 de octeți UTF-8, cu continuare pe linie nouă precedată de spațiu. */
+/** Wraps an ICS line to at most 75 UTF-8 bytes, continuing on the next line preceded by a space. */
 export function foldIcsLine(line: string): string {
   const encoder = new TextEncoder();
   if (encoder.encode(line).length <= 75) return line;
@@ -141,7 +141,7 @@ export interface GoogleCalendarLinkInput {
   endsAt: string | Date;
 }
 
-/** Link care deschide formularul „Adaugă în Google Calendar” precompletat. */
+/** A link that opens the "Add to Google Calendar" form pre-filled. */
 export function buildGoogleCalendarUrl(input: GoogleCalendarLinkInput): string {
   const params = new URLSearchParams({
     action: 'TEMPLATE',
@@ -153,7 +153,7 @@ export function buildGoogleCalendarUrl(input: GoogleCalendarLinkInput): string {
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }
 
-/** Fișier .ics sigur pentru atașare în emailuri. */
+/** A .ics file that is safe to attach to emails. */
 export function encodeIcsBase64(ics: string): string {
   const bytes = new TextEncoder().encode(ics);
   let binary = '';

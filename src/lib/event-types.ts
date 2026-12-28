@@ -7,13 +7,13 @@ export type CalendarStatus = 'skipped' | 'created' | 'failed' | 'deleted';
 export interface EventParticipantView {
   id: string;
   name: string;
-  /** Mascat pentru vizitatori (`a***@domeniu`), complet pentru organizator. */
+  /** Masked for visitors (`a***@domain`), full for the organizer. */
   email: string | null;
-  /** Mascat pentru vizitatori (`+40****78`), complet pentru organizator. */
+  /** Masked for visitors (`+40****78`), full for the organizer. */
   phone: string | null;
   emailIsMasked: boolean;
   phoneIsMasked: boolean;
-  /** Starea notificărilor este vizibilă doar organizatorului. */
+  /** The notification status is visible only to the organizer. */
   emailStatus: ChannelStatus | null;
   emailProvider: string | null;
   emailError: string | null;

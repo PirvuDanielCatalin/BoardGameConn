@@ -22,7 +22,7 @@ import {
   formatTimeZoneLabel,
 } from '@/lib/timezone';
 
-/** Card pentru listele de evenimente (publice sau „ale mele”). */
+/** Card for the event lists (public or "mine"). */
 export function EventCard({
   event,
   showVisibility = false,

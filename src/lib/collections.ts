@@ -4,12 +4,12 @@ export type CollectionState = 'p' | 'w';
 export type CollectionsMap = Record<string, CollectionState>;
 
 /**
- * Spațiul de nume al BoardGameConn în Clerk `unsafeMetadata`.
+ * BoardGameConn's namespace inside Clerk's `unsafeMetadata`.
  *
- * IMPORTANT: proiectul Crystalica folosește cheia de nivel superior `collections`
- * (și `followed`) din `unsafeMetadata`. BoardGameConn nu citește și nu scrie niciodată
- * acele chei — datele lui stau izolat sub `unsafeMetadata.boardGameConn.collections`,
- * iar toate celelalte chei sunt păstrate la fiecare actualizare.
+ * IMPORTANT: the Crystalica project uses the top-level `collections`
+ * (and `followed`) keys in `unsafeMetadata`. BoardGameConn never reads or writes
+ * those keys — its data is kept isolated under `unsafeMetadata.boardGameConn.collections`,
+ * and all other keys are preserved on every update.
  */
 export const CLERK_METADATA_KEY = 'boardGameConn' as const;
 export const CLERK_COLLECTIONS_FIELD = 'collections' as const;
@@ -36,18 +36,18 @@ function addEntry(target: CollectionsMap, slug: string, state: unknown) {
 }
 
 /**
- * Citește o colecție serializată în oricare dintre formatele suportate:
- *  - obiect: `{ "uno": "p", "azul": "w" }`
- *  - șir: `"uno:p,azul:w"`
- *  - JSON string sau array: `["uno:p", "azul:w"]`
- * Intrările necunoscute sau invalide sunt ignorate în siguranță.
+ * Reads a collection serialized in any of the supported formats:
+ *  - object: `{ "uno": "p", "azul": "w" }`
+ *  - string: `"uno:p,azul:w"`
+ *  - JSON string or array: `["uno:p", "azul:w"]`
+ * Unknown or invalid entries are safely ignored.
  */
 export function parseCollections(raw: unknown): CollectionsMap {
   const result: CollectionsMap = {};
 
   let value: unknown = raw;
 
-  // Unele conturi pot avea colecția serializată ca JSON string.
+  // Some accounts may have the collection serialized as a JSON string.
   if (typeof value === 'string') {
     const trimmed = value.trim();
     if (!trimmed) return result;
@@ -56,7 +56,7 @@ export function parseCollections(raw: unknown): CollectionsMap {
       try {
         value = JSON.parse(trimmed);
       } catch {
-        // nu este JSON; încercăm formatul "slug:stare,slug:stare"
+        // not JSON; try the "slug:state,slug:state" format
       }
     }
 
@@ -96,7 +96,7 @@ export function parseCollections(raw: unknown): CollectionsMap {
   return result;
 }
 
-/** Variantă sigură de serializare pentru colecția salvată (obiect). */
+/** A safe serialization variant for the saved collection (object). */
 export function serializeCollections(collections: CollectionsMap): Record<string, CollectionState> {
   const ordered: Record<string, CollectionState> = {};
   for (const slug of GAME_SLUGS) {
@@ -106,14 +106,14 @@ export function serializeCollections(collections: CollectionsMap): Record<string
   return ordered;
 }
 
-/** Formatul string folosit de Crystalica: `"uno:p,azul:w"`. */
+/** The string format used by Crystalica: `"uno:p,azul:w"`. */
 export function serializeCollectionsString(collections: CollectionsMap): string {
   return Object.entries(serializeCollections(collections))
     .map(([slug, state]) => `${slug}:${state}`)
     .join(',');
 }
 
-/** Setează starea unui joc (sau o șterge cu `null`), întorcând o colecție nouă. */
+/** Sets a game's state (or removes it with `null`), returning a new collection. */
 export function setCollectionState(
   collections: CollectionsMap,
   slug: string,
@@ -128,7 +128,7 @@ export function setCollectionState(
   return next;
 }
 
-/** Dacă jocul are deja starea cerută, o scoate; altfel o aplică. */
+/** If the game already has the requested state, removes it; otherwise applies it. */
 export function toggleCollectionState(
   collections: CollectionsMap,
   slug: string,
@@ -155,8 +155,8 @@ export function countCollections(collections: CollectionsMap): { inCollection: n
 }
 
 /**
- * Citește colecția BoardGameConn exclusiv din `unsafeMetadata.boardGameConn.collections`.
- * Nu atinge `unsafeMetadata.collections` (folosit de Crystalica).
+ * Reads the BoardGameConn collection exclusively from `unsafeMetadata.boardGameConn.collections`.
+ * Does not touch `unsafeMetadata.collections` (used by Crystalica).
  */
 export function readClerkCollections(unsafeMetadata: unknown): CollectionsMap {
   if (!isPlainObject(unsafeMetadata)) return {};
@@ -166,9 +166,9 @@ export function readClerkCollections(unsafeMetadata: unknown): CollectionsMap {
 }
 
 /**
- * Construiește patch-ul pentru `boardGameConn.collections` folosit cu `user.updateMetadata`.
- * `updateMetadata` face deep-merge și elimină cheile cu valoarea `null`, deci ștergerile
- * se trimit explicit ca `null`, iar restul `unsafeMetadata` rămâne neatins.
+ * Builds the patch for `boardGameConn.collections` used with `user.updateMetadata`.
+ * `updateMetadata` performs a deep-merge and removes keys with a `null` value, so deletions
+ * are sent explicitly as `null`, and the rest of `unsafeMetadata` remains untouched.
  */
 export function buildCollectionsMetadataPatch(
   previous: CollectionsMap,
@@ -182,9 +182,9 @@ export function buildCollectionsMetadataPatch(
 }
 
 /**
- * Payload-ul transmis către `user.updateMetadata`: conține exclusiv spațiul
- * `boardGameConn.collections`, deci `updateMetadata` (deep-merge) nu poate
- * modifica sau șterge cheile Crystalica (`collections`, `followed`) ori alte date.
+ * The payload sent to `user.updateMetadata`: it contains exclusively the
+ * `boardGameConn.collections` namespace, so `updateMetadata` (deep-merge) cannot
+ * modify or delete Crystalica's keys (`collections`, `followed`) or other data.
  */
 export function buildClerkCollectionsUpdate(
   previous: CollectionsMap,
@@ -199,7 +199,7 @@ export function buildClerkCollectionsUpdate(
   };
 }
 
-/** Normalizează metadatele existente păstrând toate celelalte chei din `unsafeMetadata`. */
+/** Normalizes the existing metadata, preserving all other keys in `unsafeMetadata`. */
 export function withCollectionsMetadata(
   existing: Record<string, unknown> | null | undefined,
   collections: CollectionsMap,

@@ -221,7 +221,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ── Cum funcționează ─────────────────────────────────────────────── */}
+      {/* ── How it works ────────────────────────────────────────────────── */}
       <section className="container-page py-12 sm:py-16">
         <div className="max-w-2xl">
           <span className="section-eyebrow">{t('home.howEyebrow')}</span>
@@ -393,7 +393,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ── Bandă bilingvă ───────────────────────────────────────────────── */}
+      {/* ── Bilingual strip ─────────────────────────────────────────────── */}
       <section className="container-page py-8 sm:py-10">
         <div className="relative overflow-hidden rounded-3xl border-[3px] border-ink bg-forest p-6 text-paper shadow-hard-lg sm:p-10">
           <div className="pointer-events-none absolute -right-16 -top-20 h-72 w-72 rounded-full border-[3px] border-dashed border-paper/15" aria-hidden="true" />
@@ -436,7 +436,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ── Colecție ─────────────────────────────────────────────────────── */}
+      {/* ── Collection ─────────────────────────────────────────────────── */}
       <section className="container-page py-12 sm:py-16">
         <div className="neo-card grid gap-8 overflow-hidden bg-cream p-6 sm:p-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:p-10">
           <div>

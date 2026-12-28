@@ -39,17 +39,17 @@ export function usePwa(): PwaContextValue {
 function detectStandalone(): boolean {
   if (typeof window === 'undefined') return false;
   try {
-    // În aplicațiile native Capacitor (iOS/Android) nu afișăm promptul de instalare PWA.
+    // In native Capacitor apps (iOS/Android) we do not show the PWA install prompt.
     const capacitor = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
     if (capacitor?.isNativePlatform?.()) return true;
   } catch {
-    // ignorăm
+    // ignore
   }
   try {
     if (window.matchMedia('(display-mode: standalone)').matches) return true;
     if (window.matchMedia('(display-mode: minimal-ui)').matches) return true;
   } catch {
-    // ignorăm
+    // ignore
   }
   return Boolean((window.navigator as Navigator & { standalone?: boolean }).standalone);
 }

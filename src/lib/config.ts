@@ -1,4 +1,4 @@
-/** Configurarea serverului: citește variabilele de mediu și expune integrările disponibile. */
+/** Server configuration: reads environment variables and exposes the available integrations. */
 
 function readEnv(name: string): string | undefined {
   const value = process.env[name];
@@ -102,7 +102,7 @@ export function getClerkPublishableKey(): string | undefined {
   return readEnv('NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY');
 }
 
-/** URL-ul public al aplicației, configurat explicit (folosit în emailuri și în fallback). */
+/** The application's public URL, explicitly configured (used in emails and as a fallback). */
 export function getConfiguredAppUrl(): string | undefined {
   const raw = readEnv('APP_URL') ?? readEnv('NEXT_PUBLIC_APP_URL');
   if (!raw) return undefined;

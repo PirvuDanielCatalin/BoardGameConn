@@ -9,7 +9,7 @@ export function isValidOrganizerKey(value: unknown): value is string {
   return typeof value === 'string' && ORGANIZER_KEY_RE.test(value);
 }
 
-/** Cheia de organizator nu se stochează niciodată în clar — doar hash-ul SHA-256. */
+/** The organizer key is never stored in plaintext — only its SHA-256 hash. */
 export function hashOrganizerKey(key: string): string {
   return createHash('sha256').update(key).digest('hex');
 }
@@ -28,17 +28,17 @@ export function readOrganizerKeyHeader(request: Request): string | null {
 
 export interface ViewerResult {
   viewer: EventViewer;
-  /** Există un token Bearer în request? */
+  /** Is there a Bearer token in the request? */
   tokenPresent: boolean;
-  /** Tokenul a fost verificat cu succes? */
+  /** Was the token verified successfully? */
   tokenValid: boolean;
-  /** Tokenul a fost prezent dar invalid (ex. expirat). */
+  /** The token was present but invalid (e.g. expired). */
   tokenInvalid: boolean;
 }
 
 /**
- * Rezolvă identitatea apelantului: sesiune Clerk (Bearer) + cheia de organizator
- * trimisă în headerul `x-organizer-key`. Nu aruncă erori pentru tokenuri invalide.
+ * Resolves the caller's identity: a Clerk session (Bearer) + the organizer key
+ * sent in the `x-organizer-key` header. Does not throw errors for invalid tokens.
  */
 export async function resolveViewer(request: Request): Promise<ViewerResult> {
   const viewer: EventViewer = {};
@@ -56,7 +56,7 @@ export async function resolveViewer(request: Request): Promise<ViewerResult> {
   if (!token) return result;
 
   if (!isClerkConfigured()) {
-    // Fără Clerk configurat, tokenurile nu pot fi verificate; rămâne autentificarea demo.
+    // Without a configured Clerk, tokens cannot be verified; the demo authentication remains.
     return result;
   }
 
@@ -76,7 +76,7 @@ export async function resolveViewer(request: Request): Promise<ViewerResult> {
   }
 }
 
-/** Datele de profil Clerk (nume + email) pentru completarea câmpurilor de organizator. */
+/** Clerk profile data (name + email) to fill in the organizer fields. */
 export async function getClerkProfile(userId: string): Promise<{ name?: string; email?: string }> {
   if (!isClerkConfigured()) return {};
   try {

@@ -4,7 +4,7 @@ export type Locale = (typeof LOCALES)[number];
 
 export const DEFAULT_LOCALE: Locale = 'ro';
 
-/** Cookie citit pe server (layout, pagini SSR) pentru a randa în limba aleasă. */
+/** Cookie read on the server (layout, SSR pages) to render in the chosen language. */
 export const LOCALE_COOKIE = 'bgc_lang';
 
 export const LOCALE_STORAGE_KEY = 'bgc:lang';
@@ -14,7 +14,7 @@ export const LOCALE_LABELS: Record<Locale, string> = {
   en: 'English',
 };
 
-/** Eticheta scurtă din comutatorul de limbă. */
+/** The short label in the language switcher. */
 export const LOCALE_SHORT_LABELS: Record<Locale, string> = {
   ro: 'RO',
   en: 'EN',
@@ -39,7 +39,7 @@ export function resolveLocale(value: string | null | undefined): Locale {
   return DEFAULT_LOCALE;
 }
 
-/** Limba cerută explicit (header `x-bgc-locale` sau query `?lang=`), cu fallback pe Accept-Language. */
+/** The explicitly requested language (header `x-bgc-locale` or query `?lang=`), falling back to Accept-Language. */
 export function resolveLocaleFromRequest(headers: {
   get(name: string): string | null;
 }): Locale {
@@ -48,7 +48,7 @@ export function resolveLocaleFromRequest(headers: {
 
   const acceptLanguage = headers.get('accept-language') ?? '';
   if (acceptLanguage) {
-    // Respectăm ordinea de preferință: primul tag cunoscut câștigă.
+    // Respect the preference order: the first known tag wins.
     for (const part of acceptLanguage.split(',')) {
       const tag = part.split(';')[0]?.trim().toLowerCase() ?? '';
       if (tag === 'en' || tag.startsWith('en-')) return 'en';

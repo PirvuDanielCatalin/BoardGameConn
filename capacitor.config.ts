@@ -1,12 +1,12 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 /**
- * Configurația Capacitor (Android + iOS).
+ * Capacitor configuration (Android + iOS).
  *
- * - Fără `CAPACITOR_SERVER_URL`, aplicația folosește shell-ul local bilingv din
- *   `capacitor/www/index.html`, unde utilizatorul poate introduce adresa serverului.
- * - Cu `CAPACITOR_SERVER_URL=https://boardgameconn.example.com` la `cap sync`,
- *   WebView-ul încarcă direct aplicația Next.js găzduită.
+ * - Without `CAPACITOR_SERVER_URL`, the application uses the local bilingual shell in
+ *   `capacitor/www/index.html`, where the user can enter the server address.
+ * - With `CAPACITOR_SERVER_URL=https://boardgameconn.example.com` at `cap sync`,
+ *   the WebView loads the hosted Next.js application directly.
  */
 const serverUrl = process.env.CAPACITOR_SERVER_URL?.trim();
 const isHttp = serverUrl?.startsWith('http://') ?? false;

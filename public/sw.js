@@ -1,4 +1,4 @@
-/* BoardGameConn Service Worker — offline shell + cache static assets. Nu atinge niciodată /api/. */
+/* BoardGameConn Service Worker — offline shell + cache static assets. Never touches /api/. */
 const VERSION = 'bgc-v1';
 const STATIC_CACHE = `${VERSION}-static`;
 const PAGES_CACHE = `${VERSION}-pages`;
@@ -22,7 +22,7 @@ self.addEventListener('install', (event) => {
             const response = await fetch(url, { cache: 'reload' });
             if (response.ok) await cache.put(url, response.clone());
           } catch {
-            // O resursă lipsă nu trebuie să blocheze instalarea service worker-ului.
+            // A missing resource must not block service worker installation.
           }
         }),
       );
@@ -105,7 +105,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (!isSameOrigin(url)) return;
 
-  // API-urile și cererile RSC merg mereu direct la rețea.
+  // APIs and RSC requests always go straight to the network.
   if (url.pathname.startsWith('/api/')) return;
   if (url.searchParams.has('_rsc') || request.headers.get('RSC') === '1') return;
 

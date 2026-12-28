@@ -1,4 +1,4 @@
-/** Capturi de pornire iOS (PWA) — perechi imagine + media query pentru `<link rel="apple-touch-startup-image">`. */
+/** iOS startup screens (PWA) — image + media query pairs for `<link rel="apple-touch-startup-image">`. */
 export const IOS_SPLASH_SCREENS: { url: string; media: string }[] = [
   {
     url: '/splash/ios-splash-750x1334.png',

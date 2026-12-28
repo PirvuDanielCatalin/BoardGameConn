@@ -48,7 +48,7 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  /* iOS Safari: ferește-te de zoom automat la focus pe câmpuri și de scroll orizontal accidental. */
+  /* iOS Safari: guard against auto-zoom on field focus and accidental horizontal scroll. */
   html {
     overflow-x: clip;
     overscroll-behavior-y: none;

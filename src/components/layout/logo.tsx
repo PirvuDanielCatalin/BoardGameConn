@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-/** Sigla BoardGameConn: zar colorat + numele aplicației. */
+/** The BoardGameConn logo: a colored die + the application name. */
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <Link

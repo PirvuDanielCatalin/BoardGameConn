@@ -13,7 +13,7 @@ data
 *.db-shm
 *.db-wal
 
-# proiecte native & shell generat (nu sunt necesare în imaginea web)
+# native projects & generated shell (not needed in the web image)
 android
 ios
 capacitor/www

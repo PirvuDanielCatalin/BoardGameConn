@@ -4,7 +4,7 @@ import { WifiOff } from 'lucide-react';
 import { useI18n } from '@/i18n/client';
 import { usePwa } from '@/components/providers/pwa';
 
-/** Banner discret când dispozitivul pierde conexiunea. */
+/** Discreet banner when the device loses its connection. */
 export function OfflineBanner() {
   const { t } = useI18n();
   const { isOnline } = usePwa();

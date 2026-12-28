@@ -7,7 +7,7 @@ export interface SendSmsResult {
   error?: string;
 }
 
-/** Trimite un SMS prin Twilio REST API. Mesajul este trunchiat preventiv la 320 de caractere. */
+/** Sends an SMS via the Twilio REST API. The message is preemptively truncated at 320 characters. */
 export async function sendSms(params: { to: string; body: string }): Promise<SendSmsResult> {
   const config = getSmsConfig();
   if (!config) return { ok: false, skipped: true, error: 'Twilio nu este configurat.' };
@@ -37,7 +37,7 @@ export async function sendSms(params: { to: string; body: string }): Promise<Sen
         const data = (await response.json()) as { message?: string; code?: number };
         if (data.message) message = data.code ? `${data.message} (${data.code})` : data.message;
       } catch {
-        // păstrăm mesajul HTTP
+        // keep the HTTP message
       }
       return { ok: false, error: `Twilio: ${message}`.slice(0, 400) };
     }

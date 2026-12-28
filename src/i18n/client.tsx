@@ -40,7 +40,7 @@ export function I18nProvider({
   const [locale, setLocaleState] = useState<Locale>(initialLocale);
   const [isPending, startTransition] = useTransition();
 
-  // Când serverul randează din nou (după router.refresh), preluăm limba din cookie.
+  // When the server re-renders (after router.refresh), we take the language from the cookie.
   useEffect(() => {
     setLocaleState(initialLocale);
   }, [initialLocale]);
@@ -57,7 +57,7 @@ export function I18nProvider({
       try {
         window.localStorage.setItem(LOCALE_STORAGE_KEY, next);
       } catch {
-        // localStorage poate fi indisponibil (mod privat restrictiv) — cookie-ul rămâne sursa de adevăr.
+        // localStorage may be unavailable (restricted private mode) — the cookie remains the source of truth.
       }
       setLocaleState(next);
       startTransition(() => {

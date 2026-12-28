@@ -6,7 +6,7 @@ export function futureDateISO(daysAhead = 21): string {
   return date.toISOString().slice(0, 10);
 }
 
-/** Așteaptă hidratarea completă a paginii (bannerul demo apare doar după montarea providerilor client). */
+/** Waits for the full hydration of the page (the demo banner appears only after the client providers mount). */
 export async function waitForHydration(page: Page) {
   await expect(page.getByRole('button', { name: /Ascunde mesajul|Hide message|Dismiss/ }).first()).toBeVisible({
     timeout: 15_000,
