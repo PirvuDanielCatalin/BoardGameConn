@@ -7,12 +7,12 @@ import {
   resolveViewer,
 } from '../../../src/lib/auth';
 import { getAppUrlFromRequest } from '../../../src/lib/config';
+import { getDatabase } from '../../../src/lib/d1-factory';
 import {
   getEventDetail,
   insertEvent,
   listOrganizerEvents,
   listPublicEvents,
-  type D1Database,
 } from '../../../src/lib/db';
 import { runEventNotifications } from '../../../src/lib/notifications';
 import { checkRateLimit, getClientIp } from '../../../src/lib/rate-limit';
@@ -25,7 +25,7 @@ const CREATE_WINDOW_MS = 10 * 60 * 1000;
 export const onRequestGet: PagesFunction = async ({ request, env }) => {
   const locale = readRequestLocale(request);
   try {
-    const db = env.DB as D1Database;
+    const db = getDatabase(env);
     const url = new URL(request.url);
     const scope = url.searchParams.get('scope');
     if (scope === 'mine') {
@@ -44,7 +44,7 @@ export const onRequestGet: PagesFunction = async ({ request, env }) => {
 export const onRequestPost: PagesFunction = async ({ request, env }) => {
   let locale = readRequestLocale(request);
   try {
-    const db = env.DB as D1Database;
+    const db = getDatabase(env);
     const rate = checkRateLimit(`create:${getClientIp(request)}`, CREATE_LIMIT, CREATE_WINDOW_MS);
     if (!rate.ok) {
       return apiError(

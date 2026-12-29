@@ -12,6 +12,8 @@ import type { PagesContext, PagesFunction } from '../../../../src/lib/pages-env'
 
 type EventContext = PagesContext<{ id: string }>;
 
+import { getDatabase } from '../../../../src/lib/d1-factory';
+// ...
 export const onRequestGet: PagesFunction<{ id: string }> = async ({
   request,
   env,
@@ -19,7 +21,7 @@ export const onRequestGet: PagesFunction<{ id: string }> = async ({
 }: EventContext) => {
   const locale = readRequestLocale(request);
   try {
-    const db = env.DB as D1Database;
+    const db = getDatabase(env);
     const id = params.id;
     const { viewer } = await resolveViewer(request, env);
     const event = await getEventDetail(db, id, viewer);
@@ -42,7 +44,7 @@ export const onRequestDelete: PagesFunction<{ id: string }> = async ({
 }: EventContext) => {
   const locale = readRequestLocale(request);
   try {
-    const db = env.DB as D1Database;
+    const db = getDatabase(env);
     const id = params.id;
     const record = await getEventRecord(db, id);
     if (!record) {

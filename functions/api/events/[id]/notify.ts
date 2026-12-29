@@ -1,11 +1,11 @@
 import { apiError, apiMessage, readRequestLocale } from '../../../../src/lib/api-helpers';
 import { resolveViewer } from '../../../../src/lib/auth';
 import { getAppUrlFromRequest } from '../../../../src/lib/config';
+import { getDatabase } from '../../../../src/lib/d1-factory';
 import {
   getEventDetail,
   getEventRecord,
   isEventOrganizer,
-  type D1Database,
 } from '../../../../src/lib/db';
 import { retryEventNotifications } from '../../../../src/lib/notifications';
 import { checkRateLimit, getClientIp } from '../../../../src/lib/rate-limit';
@@ -23,7 +23,7 @@ export const onRequestPost: PagesFunction<{ id: string }> = async ({
 }: EventContext) => {
   const locale = readRequestLocale(request);
   try {
-    const db = env.DB as D1Database;
+    const db = getDatabase(env);
     const id = params.id;
     const rate = checkRateLimit(
       `notify:${id}:${getClientIp(request)}`,

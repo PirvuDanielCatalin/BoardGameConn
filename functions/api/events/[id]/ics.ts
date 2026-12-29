@@ -1,6 +1,7 @@
 import { apiMessage, readRequestLocale } from '../../../../src/lib/api-helpers';
 import { getAppUrlFromRequest } from '../../../../src/lib/config';
-import { getEventGames, getEventRecord, type D1Database } from '../../../../src/lib/db';
+import { getDatabase } from '../../../../src/lib/d1-factory';
+import { getEventGames, getEventRecord } from '../../../../src/lib/db';
 import { buildEventIcs, getLocalizedGameNames } from '../../../../src/lib/event-content';
 import type { PagesContext, PagesFunction } from '../../../../src/lib/pages-env';
 
@@ -12,7 +13,7 @@ export const onRequestGet: PagesFunction<{ id: string }> = async ({
   params,
 }: EventContext) => {
   const locale = readRequestLocale(request);
-  const db = env.DB as D1Database;
+  const db = getDatabase(env);
   const id = params.id;
   const event = await getEventRecord(db, id);
   if (!event) {
