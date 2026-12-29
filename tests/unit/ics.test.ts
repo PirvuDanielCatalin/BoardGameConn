@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  buildGoogleCalendarUrl,
+  buildCalendarUrl,
   encodeIcsBase64,
   escapeIcsText,
   foldIcsLine,
@@ -8,7 +8,7 @@ import {
   generateIcs,
 } from '@/lib/ics';
 
-describe('fișiere ICS și linkuri Google Calendar', () => {
+describe('fișiere ICS și linkuri de calendar', () => {
   it('formatează datele în UTC conform RFC 5545', () => {
     expect(formatIcsUtc(new Date('2026-01-15T17:00:00.000Z'))).toBe('20260115T170000Z');
     expect(formatIcsUtc('2026-07-15T16:05:09.000Z')).toBe('20260715T160509Z');
@@ -104,8 +104,8 @@ describe('fișiere ICS și linkuri Google Calendar', () => {
     expect(ics).not.toContain('BEGIN:VALARM');
   });
 
-  it('construiește linkul Google Calendar precompletat', () => {
-    const url = buildGoogleCalendarUrl({
+  it('construiește linkul de calendar precompletat', () => {
+    const url = buildCalendarUrl({
       title: 'Seară de jocuri',
       details: 'Jucăm UNO & Azul',
       location: 'Acasă, București',

@@ -23,7 +23,7 @@ describe('colecția personală (spațiu izolat Clerk unsafeMetadata.boardGameCon
     });
   });
 
-  it('citește formatul string Crystalica „slug:stare,slug:stare”', () => {
+  it('citește formatul string „slug:stare,slug:stare”', () => {
     expect(parseCollections('uno:p,azul:w;wingspan:p | hitster:w')).toEqual({
       uno: 'p',
       azul: 'w',
@@ -86,7 +86,7 @@ describe('colecția personală (spațiu izolat Clerk unsafeMetadata.boardGameCon
     expect(countCollections({})).toEqual({ inCollection: 0, wishlist: 0 });
   });
 
-  it('citește doar spațiul boardGameConn și ignoră cheile Crystalica', () => {
+  it('citește doar spațiul boardGameConn și ignoră cheile altor aplicații', () => {
     expect(
       readClerkCollections({
         collections: 'amethyst:p,ruby:w',
@@ -95,7 +95,7 @@ describe('colecția personală (spațiu izolat Clerk unsafeMetadata.boardGameCon
       }),
     ).toEqual({ uno: 'p', azul: 'w' });
 
-    // The top-level `collections` key belongs to Crystalica and is not interpreted.
+    // The top-level `collections` key belongs to another app and is not interpreted.
     expect(readClerkCollections({ collections: { uno: 'p' } })).toEqual({});
     expect(readClerkCollections({ boardGameConn: { collections: 'uno:p,ruby:w,azul:w' } })).toEqual({
       uno: 'p',
@@ -115,7 +115,7 @@ describe('colecția personală (spațiu izolat Clerk unsafeMetadata.boardGameCon
     expect(buildCollectionsMetadataPatch({ uno: 'p' }, {})).toEqual({ uno: null });
   });
 
-  it('trimite către Clerk doar actualizarea namespaced, fără cheia `collections` a Crystalica', () => {
+  it('trimite către Clerk doar actualizarea namespaced, fără chei de nivel superior', () => {
     const update = buildClerkCollectionsUpdate({ uno: 'p', azul: 'w' }, { azul: 'p', wingspan: 'w' });
     expect(update).toEqual({
       unsafeMetadata: {
@@ -128,7 +128,7 @@ describe('colecția personală (spațiu izolat Clerk unsafeMetadata.boardGameCon
     expect(JSON.stringify(update)).not.toContain('followed');
   });
 
-  it('păstrează toate celelalte chei din unsafeMetadata, inclusiv datele Crystalica', () => {
+  it('păstrează toate celelalte chei din unsafeMetadata, inclusiv datele altor aplicații', () => {
     const existing = {
       collections: 'amethyst:p,ruby:w',
       followed: ['alice'],

@@ -133,7 +133,7 @@ export function generateIcs(input: IcsEventInput): string {
   return buildLines(lines);
 }
 
-export interface GoogleCalendarLinkInput {
+export interface CalendarLinkInput {
   title: string;
   details?: string;
   location?: string;
@@ -141,8 +141,8 @@ export interface GoogleCalendarLinkInput {
   endsAt: string | Date;
 }
 
-/** A link that opens the "Add to Google Calendar" form pre-filled. */
-export function buildGoogleCalendarUrl(input: GoogleCalendarLinkInput): string {
+/** A link that opens the Google Calendar quick-add form pre-filled. */
+export function buildCalendarUrl(input: CalendarLinkInput): string {
   const params = new URLSearchParams({
     action: 'TEMPLATE',
     text: input.title,

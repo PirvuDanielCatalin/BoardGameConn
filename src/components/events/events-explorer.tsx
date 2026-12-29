@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   CalendarPlus,
@@ -18,14 +18,15 @@ import { EventCard } from './event-card';
 
 type Tab = 'public' | 'mine';
 
-export function EventsExplorer({ initialPublicEvents }: { initialPublicEvents: EventListItem[] }) {
+export function EventsExplorer({ initialPublicEvents }: { initialPublicEvents?: EventListItem[] } = {}) {
   const { t, locale } = useI18n();
   const auth = useAppAuth();
 
   const [tab, setTab] = useState<Tab>('public');
-  const [publicEvents, setPublicEvents] = useState<EventListItem[]>(initialPublicEvents);
+  const [publicEvents, setPublicEvents] = useState<EventListItem[]>(initialPublicEvents ?? []);
   const [mineEvents, setMineEvents] = useState<EventListItem[]>([]);
-  const [publicLoading, setPublicLoading] = useState(false);
+  const [publicLoading, setPublicLoading] = useState(initialPublicEvents === undefined);
+  const autoLoadedPublic = useRef(false);
   const [publicError, setPublicError] = useState(false);
   const [mineLoading, setMineLoading] = useState(false);
   const [mineLoaded, setMineLoaded] = useState(false);
@@ -47,6 +48,12 @@ export function EventsExplorer({ initialPublicEvents }: { initialPublicEvents: E
       setPublicLoading(false);
     }
   }, [auth, locale]);
+
+  useEffect(() => {
+    if (initialPublicEvents !== undefined || autoLoadedPublic.current || !auth.isLoaded) return;
+    autoLoadedPublic.current = true;
+    void loadPublic();
+  }, [initialPublicEvents, auth.isLoaded, loadPublic]);
 
   useEffect(() => {
     if (tab !== 'mine' || !auth.isLoaded) return undefined;

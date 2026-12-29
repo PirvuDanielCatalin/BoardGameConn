@@ -1,6 +1,6 @@
 import type { Locale } from '@/i18n/config';
 
-/** The invitation texts (email, SMS, calendar, .ics) in the event's language. */
+/** The invitation texts (email, WhatsApp, calendar, .ics) in the event's language. */
 export interface NotificationTexts {
   inviteSubject: string;
   emailHeading: string;
@@ -13,8 +13,8 @@ export interface NotificationTexts {
   emailViewEventButton: string;
   emailIcsNote: string;
   emailFooter: string;
-  smsInvite: string;
-  smsCancel: string;
+  whatsappInvite: string;
+  whatsappCancel: string;
   calendarGamesLabel: string;
   calendarOrganizerLabel: string;
   calendarDescriptionLabel: string;
@@ -37,13 +37,13 @@ const RO_TEXTS: NotificationTexts = {
   emailWhereLabel: 'Unde',
   emailGamesLabel: 'Jocuri',
   emailOrganizerLabel: 'Organizator',
-  emailCalendarButton: 'Adaugă în Google Calendar',
+  emailCalendarButton: 'Adaugă în calendarul tău',
   emailViewEventButton: 'Vezi evenimentul',
   emailIcsNote:
     'Am atașat fișierul boardgameconn.ics — îl poți deschide în orice aplicație de calendar.',
   emailFooter: 'Mesaj trimis prin BoardGameConn.',
-  smsInvite: 'Invitație la „{title}”: {when}, {where}.',
-  smsCancel: 'Eveniment anulat: „{title}” ({when}, {where}).',
+  whatsappInvite: 'Invitație la „{title}”: {when}, {where}.',
+  whatsappCancel: 'Eveniment anulat: „{title}” ({when}, {where}).',
   calendarGamesLabel: 'Jocuri',
   calendarOrganizerLabel: 'Organizator',
   calendarDescriptionLabel: 'Descriere',
@@ -66,13 +66,13 @@ const EN_TEXTS: NotificationTexts = {
   emailWhereLabel: 'Where',
   emailGamesLabel: 'Games',
   emailOrganizerLabel: 'Organiser',
-  emailCalendarButton: 'Add to Google Calendar',
+  emailCalendarButton: 'Add to your calendar',
   emailViewEventButton: 'View the event',
   emailIcsNote:
     'We attached the boardgameconn.ics file — you can open it in any calendar app.',
   emailFooter: 'Sent via BoardGameConn.',
-  smsInvite: 'Invitation to “{title}”: {when}, {where}.',
-  smsCancel: 'Event cancelled: “{title}” ({when}, {where}).',
+  whatsappInvite: 'Invitation to “{title}”: {when}, {where}.',
+  whatsappCancel: 'Event cancelled: “{title}” ({when}, {where}).',
   calendarGamesLabel: 'Games',
   calendarOrganizerLabel: 'Organiser',
   calendarDescriptionLabel: 'Description',

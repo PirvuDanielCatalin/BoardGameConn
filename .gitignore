@@ -8,6 +8,9 @@
 /out/
 next-env.d.ts
 
+# cloudflare wrangler
+/.wrangler/
+
 # production
 /build
 
@@ -63,3 +66,6 @@ yarn-error.log*
 /ios/App/App.xcworkspace/xcuserdata/
 /ios/App/App.xcodeproj/xcuserdata/
 /ios/App/App.xcodeproj/project.xcworkspace/xcuserdata/
+
+AGENTS.md
+.dev.vars

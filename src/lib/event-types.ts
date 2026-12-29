@@ -17,9 +17,6 @@ export interface EventParticipantView {
   emailStatus: ChannelStatus | null;
   emailProvider: string | null;
   emailError: string | null;
-  smsStatus: ChannelStatus | null;
-  smsProvider: string | null;
-  smsError: string | null;
 }
 
 export interface EventDetail {
@@ -31,7 +28,7 @@ export interface EventDetail {
   timeZone: string;
   locationName: string;
   locationAddress: string;
-  googleCalendarUrl: string | null;
+  calendarUrl: string | null;
   calendarStatus: CalendarStatus;
   calendarError: string | null;
   isPublic: boolean;
@@ -74,7 +71,6 @@ export interface EventViewer {
 
 export interface NotificationSummary {
   emails: { sent: number; failed: number; skipped: number; pending: number };
-  sms: { sent: number; failed: number; skipped: number; pending: number };
   calendarStatus: CalendarStatus;
   calendarError?: string | null;
 }

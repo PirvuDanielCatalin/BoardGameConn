@@ -20,11 +20,11 @@ import {
   Lock,
   Mail,
   MapPin,
+  MessageSquare,
   RefreshCw,
   Send,
   Share2,
   ShieldCheck,
-  Smartphone,
   UserRound,
   Users,
   X,
@@ -33,7 +33,12 @@ import type { ChannelStatus, EventDetail, EventParticipantView } from '@/lib/eve
 import { getLocalizedGame } from '@/data/localize';
 import { useI18n } from '@/i18n/client';
 import { useAppAuth } from '@/components/providers/auth';
-import { buildGoogleCalendarUrl } from '@/lib/ics';
+import { buildCalendarUrl } from '@/lib/ics';
+import {
+  buildWhatsAppCancelBody,
+  buildWhatsAppInviteBody,
+  buildWhatsAppUrl,
+} from '@/lib/whatsapp';
 import {
   formatEventDateLong,
   formatEventTimeRange,
@@ -89,8 +94,6 @@ function providerLabel(
 ): string | null {
   if (!provider) return null;
   if (provider === 'resend') return t('eventDetail.viaResend');
-  if (provider === 'google-calendar') return t('eventDetail.viaGoogle');
-  if (provider === 'twilio') return t('eventDetail.viaTwilio');
   return provider;
 }
 
@@ -358,7 +361,7 @@ export function EventDetailView({ id, initialCreated = false }: Props) {
   const where = [event.locationName, event.locationAddress].filter(Boolean).join(', ');
   const eventUrl = pageUrl || `/evenimente/${event.id}`;
 
-  const googleCalendarUrl = buildGoogleCalendarUrl({
+  const calendarLink = buildCalendarUrl({
     title: event.title,
     startsAt: event.startsAt,
     endsAt: event.endsAt,
@@ -376,15 +379,15 @@ export function EventDetailView({ id, initialCreated = false }: Props) {
   const shareUrl = pageUrl || '';
 
   const emailStats = { sent: 0, failed: 0, skipped: 0, pending: 0 };
-  const smsStats = { sent: 0, failed: 0, skipped: 0, pending: 0 };
   for (const participant of event.participants) {
     if (participant.email && participant.emailStatus) {
       emailStats[participant.emailStatus] += 1;
     }
-    if (participant.phone && participant.smsStatus) {
-      smsStats[participant.smsStatus] += 1;
-    }
   }
+
+  const whatsappMessage = cancelled
+    ? buildWhatsAppCancelBody(event, pageUrl || undefined)
+    : buildWhatsAppInviteBody(event, pageUrl || undefined);
 
   const calendarLabel =
     event.calendarStatus === 'created'
@@ -609,7 +612,7 @@ export function EventDetailView({ id, initialCreated = false }: Props) {
                       {event.canManage ? (
                         <>
                           <th>{t('eventDetail.colEmailStatus')}</th>
-                          <th>{t('eventDetail.colSmsStatus')}</th>
+                          <th>{t('eventDetail.colWhatsapp')}</th>
                         </>
                       ) : null}
                     </tr>
@@ -620,6 +623,7 @@ export function EventDetailView({ id, initialCreated = false }: Props) {
                         key={participant.id}
                         participant={participant}
                         canManage={event.canManage}
+                        whatsappMessage={whatsappMessage}
                         t={t}
                       />
                     ))}
@@ -669,29 +673,12 @@ export function EventDetailView({ id, initialCreated = false }: Props) {
 
                 <div className="rounded-xl border-2 border-ink/15 bg-paper p-4">
                   <p className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-muted">
-                    <Smartphone className="h-3.5 w-3.5 text-terra" aria-hidden="true" />
-                    {t('eventDetail.notifSmsLabel')}
+                    <MessageSquare className="h-3.5 w-3.5 text-forest" aria-hidden="true" />
+                    {t('eventDetail.notifWhatsappLabel')}
                   </p>
-                  <div className="mt-2.5 flex flex-wrap gap-1.5 text-[11px] font-extrabold">
-                    {smsStats.pending > 0 ? (
-                      <span className="rounded-full border border-ink/25 bg-mustard/50 px-2 py-0.5 text-ink">
-                        {t('eventDetail.notifPending', { count: smsStats.pending })}
-                      </span>
-                    ) : null}
-                    <span className="rounded-full border border-forest/40 bg-forest/10 px-2 py-0.5 text-forest">
-                      {t('eventDetail.notifSent', { sent: smsStats.sent })}
-                    </span>
-                    {smsStats.failed > 0 ? (
-                      <span className="rounded-full border border-terra-dark/40 bg-terra/10 px-2 py-0.5 text-terra-dark">
-                        {t('eventDetail.notifFailed', { count: smsStats.failed })}
-                      </span>
-                    ) : null}
-                    {smsStats.skipped > 0 ? (
-                      <span className="rounded-full border border-ink/20 bg-paper px-2 py-0.5 text-muted">
-                        {t('eventDetail.notifSkipped', { count: smsStats.skipped })}
-                      </span>
-                    ) : null}
-                  </div>
+                  <p className="mt-2 text-xs font-semibold leading-relaxed text-muted">
+                    {t('eventDetail.notifWhatsappHelp')}
+                  </p>
                 </div>
               </div>
 
@@ -702,6 +689,17 @@ export function EventDetailView({ id, initialCreated = false }: Props) {
                 <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-extrabold ${calendarTone}`}>
                   {calendarLabel}
                 </span>
+                {event.calendarUrl ? (
+                  <a
+                    href={event.calendarUrl}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="inline-flex items-center gap-1 text-[11px] font-extrabold text-forest underline-offset-4 hover:underline"
+                  >
+                    {t('eventDetail.openCalcom')}
+                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  </a>
+                ) : null}
                 {event.calendarError ? (
                   <span className="w-full text-[11px] font-semibold text-terra-dark">
                     {t('eventDetail.errorDetails', { error: event.calendarError })}
@@ -822,13 +820,13 @@ export function EventDetailView({ id, initialCreated = false }: Props) {
                 {t('eventDetail.copyInvite')}
               </button>
               <a
-                href={googleCalendarUrl}
+                href={calendarLink}
                 target="_blank"
                 rel="noreferrer noopener"
                 className="neo-btn neo-btn-primary neo-btn-sm w-full justify-start"
               >
                 <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
-                {t('eventDetail.addToGoogleCalendar')}
+                {t('eventDetail.addToCalendar')}
               </a>
               <a
                 href={event.icsUrl}
@@ -894,14 +892,17 @@ export function EventDetailView({ id, initialCreated = false }: Props) {
 function ParticipantRow({
   participant,
   canManage,
+  whatsappMessage,
   t,
 }: {
   participant: EventParticipantView;
   canManage: boolean;
+  whatsappMessage: string;
   t: ReturnType<typeof useI18n>['t'];
 }) {
   const emailProvider = providerLabel(t, participant.emailProvider);
-  const smsProvider = providerLabel(t, participant.smsProvider);
+  const whatsappUrl =
+    canManage && participant.phone ? buildWhatsAppUrl(participant.phone, whatsappMessage) : null;
 
   return (
     <tr>
@@ -944,15 +945,19 @@ function ParticipantRow({
           </td>
           <td>
             {participant.phone ? (
-              <div className="space-y-1">
-                <StatusPill status={participant.smsStatus} t={t} />
-                {smsProvider ? <p className="text-[10px] font-semibold text-muted">{smsProvider}</p> : null}
-                {participant.smsError ? (
-                  <p className="max-w-[14rem] text-[10px] font-semibold leading-snug text-terra-dark">
-                    {t('eventDetail.errorDetails', { error: participant.smsError })}
-                  </p>
-                ) : null}
-              </div>
+              whatsappUrl ? (
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-forest/40 bg-forest/10 px-2.5 py-1 text-[11px] font-extrabold text-forest transition hover:border-forest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+                >
+                  <MessageSquare className="h-3 w-3" aria-hidden="true" />
+                  {t('eventDetail.whatsappOpen')}
+                </a>
+              ) : (
+                <span className="text-xs text-muted/70">—</span>
+              )
             ) : (
               <span className="inline-flex rounded-full border border-ink/20 bg-paper px-2 py-0.5 text-[11px] font-extrabold text-muted">
                 {t('eventDetail.statusNoPhone')}

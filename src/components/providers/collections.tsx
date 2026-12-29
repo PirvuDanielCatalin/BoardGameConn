@@ -10,7 +10,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { useUser } from '@clerk/nextjs';
+import { useUser } from '@clerk/react';
 import {
   buildClerkCollectionsUpdate,
   serializeCollections,
@@ -51,14 +51,14 @@ async function persistClerkCollections(
   previous: CollectionsMap,
   next: CollectionsMap,
 ): Promise<ClerkUserResource> {
-  // Isolated in unsafeMetadata.boardGameConn.collections — top-level keys
-  // used by Crystalica (`collections`, `followed`) remain completely untouched.
+  // Isolated in unsafeMetadata.boardGameConn.collections — all other top-level
+  // keys in unsafeMetadata remain completely untouched.
   return user.updateMetadata(buildClerkCollectionsUpdate(previous, next));
 }
 
 /**
  * Collection provider: in Clerk mode it saves to `unsafeMetadata.boardGameConn.collections`
- * (isolated from Crystalica data in `unsafeMetadata.collections`), in demo mode it saves locally.
+ * (isolated from any other app data in `unsafeMetadata`), in demo mode it saves locally.
  */
 export function CollectionsProvider({
   clerkUser,

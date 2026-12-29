@@ -326,7 +326,7 @@ export function EventForm({ games }: { games: Game[] }) {
       } catch {
         // the cookie may be unavailable; the language stays in the client context
       }
-      router.push(`/evenimente/${data.event.id}?created=1`);
+      window.location.assign(`/evenimente/${data.event.id}?created=1`);
     } catch (error) {
       console.error('Crearea evenimentului a eșuat', error);
       setApiError(t('eventNew.errorGeneric'));
@@ -1063,9 +1063,9 @@ export function EventForm({ games }: { games: Game[] }) {
               <ul className="mt-2.5 space-y-1.5 text-xs font-bold">
                 {[
                   { label: t('footer.integrationClerk'), ok: features.clerk, icon: ShieldCheck },
-                  { label: t('footer.integrationCalendar'), ok: features.googleCalendar, icon: CalendarDays },
+                  { label: t('footer.integrationCalendar'), ok: features.calcom, icon: CalendarDays },
                   { label: t('footer.integrationEmail'), ok: features.email, icon: Mail },
-                  { label: t('footer.integrationSms'), ok: features.sms, icon: MessageSquare },
+                  { label: t('footer.integrationWhatsapp'), ok: features.whatsapp, icon: MessageSquare },
                 ].map(({ label, ok, icon: Icon }) => (
                   <li key={label} className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 text-ink-soft">

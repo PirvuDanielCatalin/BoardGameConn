@@ -1,11 +1,10 @@
 import { getGameBySlug } from '@/data/games';
 import { localizeGame } from '@/data/localize';
-import { formatTemplate, type Locale } from '@/i18n';
+import type { Locale } from '@/i18n';
 import type { EventRecord, ParticipantRecord } from './db';
 import type { EmailEventInfo } from './email';
-import { buildGoogleCalendarUrl, generateIcs } from './ics';
+import { buildCalendarUrl, generateIcs } from './ics';
 import { getNotificationTexts } from './notification-texts';
-import { formatEventDateShort, formatTimeInTimeZone } from './timezone';
 
 /** The localized names of the chosen games (ignores unknown slugs). */
 export function getLocalizedGameNames(slugs: string[], locale: Locale): string[] {
@@ -23,7 +22,7 @@ export function getEventPageUrl(eventId: string, baseUrl: string): string {
   return `${baseUrl.replace(/\/+$/, '')}/evenimente/${eventId}`;
 }
 
-/** The description sent to Google Calendar. */
+/** The description sent to Cal.com and calendar files. */
 export function buildEventCalendarDescription(
   event: EventRecord,
   gameNames: string[],
@@ -38,7 +37,7 @@ export function buildEventCalendarDescription(
   return lines.join('\n');
 }
 
-export function buildGoogleCalendarUrlForEvent(
+export function buildCalendarUrlForEvent(
   event: Pick<
     EventRecord,
     'id' | 'title' | 'description' | 'startsAt' | 'endsAt' | 'locationName' | 'locationAddress' | 'organizerName'
@@ -52,7 +51,7 @@ export function buildGoogleCalendarUrlForEvent(
   detailsLines.push(`👤 ${event.organizerName}`);
   detailsLines.push(`🔗 ${getEventPageUrl(event.id, baseUrl)}`);
   const location = formatEventLocation(event);
-  return buildGoogleCalendarUrl({
+  return buildCalendarUrl({
     title: event.title,
     details: detailsLines.join('\n'),
     location,
@@ -106,21 +105,6 @@ export function buildEventIcs(
   });
 }
 
-/** The short SMS message (with a compact date and location). */
-export function buildSmsBody(
-  event: Pick<EventRecord, 'title' | 'startsAt' | 'endsAt' | 'timeZone' | 'locationName' | 'locale'>,
-): string {
-  const t = getNotificationTexts(event.locale);
-  const date = formatEventDateShort(event.startsAt, event.timeZone, event.locale);
-  const endTime = formatTimeInTimeZone(event.endsAt, event.timeZone, event.locale);
-  const when = `${date}–${endTime}`;
-  return formatTemplate(t.smsInvite, {
-    title: event.title,
-    when,
-    where: event.locationName,
-  });
-}
-
 /** All the data the email template needs (including the localized names of the games). */
 export function buildEmailEventInfo(
   event: EventRecord,
@@ -142,6 +126,6 @@ export function buildEmailEventInfo(
     organizerEmail: event.organizerEmail,
     games: gameNames,
     eventUrl: getEventPageUrl(event.id, baseUrl),
-    calendarUrl: buildGoogleCalendarUrlForEvent(event, gameNames, baseUrl),
+    calendarUrl: buildCalendarUrlForEvent(event, gameNames, baseUrl),
   };
 }

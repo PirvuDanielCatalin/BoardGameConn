@@ -16,7 +16,7 @@ afterEach(() => {
   else process.env.CLERK_SECRET_KEY = originalSecret;
 });
 
-describe('profilul public Clerk (izolat de Crystalica)', () => {
+describe('profilul public Clerk', () => {
   it('normalizează numele de utilizator și respinge valorile invalide', () => {
     expect(normalizePublicUsername(' @Ana_01 ')).toBe('Ana_01');
     expect(normalizePublicUsername('andrei.pop-escu')).toBe('andrei.pop-escu');

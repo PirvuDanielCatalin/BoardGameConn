@@ -1,16 +1,17 @@
 import type { Metadata } from 'next';
 import { formatTemplate, getDictionary } from '@/i18n';
-import { getLocale } from '@/i18n/server';
+import { DEFAULT_LOCALE } from '@/i18n/config';
 import { OfflineContent } from '@/components/pwa/offline-content';
 
-export async function generateMetadata(): Promise<Metadata> {
-  const locale = await getLocale();
-  const dictionary = getDictionary(locale);
+function metadataForDefaultLocale(): Metadata {
+  const dictionary = getDictionary(DEFAULT_LOCALE);
   return {
     title: formatTemplate(dictionary['offline.title']),
     description: formatTemplate(dictionary['offline.text']),
   };
 }
+
+export const metadata: Metadata = metadataForDefaultLocale();
 
 export default function OfflinePage() {
   return <OfflineContent />;

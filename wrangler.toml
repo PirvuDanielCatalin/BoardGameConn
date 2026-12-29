@@ -1,0 +1,10 @@
+name = "boardgameconn"
+pages_build_output_dir = "out"
+compatibility_date = "2026-12-29"
+compatibility_flags = ["nodejs_compat"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "boardgameconn"
+database_id = "b7abad0f-21a5-4c28-a947-fec692ed38d2"
+migrations_dir = "migrations"

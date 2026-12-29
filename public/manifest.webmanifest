@@ -1,7 +1,7 @@
 {
   "name": "BoardGameConn — Jocuri de societate",
   "short_name": "BoardGameConn",
-  "description": "Colecția personală de board games, reguli bilingve, colecție, wishlist și evenimente cu invitații Google Meet și Google Calendar.",
+  "description": "Colecția personală de board games, reguli bilingve, colecție, wishlist și evenimente cu invitații Cal.com, email și WhatsApp.",
   "lang": "ro",
   "dir": "ltr",
   "id": "/",
@@ -42,7 +42,7 @@
     {
       "name": "Catalogul de jocuri",
       "short_name": "Jocuri",
-      "description": "Toate cele 14 jocuri cu reguli, date și video",
+      "description": "Toate jocurile cu reguli, date și video",
       "url": "/jocuri",
       "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },

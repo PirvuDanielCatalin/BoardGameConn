@@ -6,10 +6,11 @@ export type CollectionsMap = Record<string, CollectionState>;
 /**
  * BoardGameConn's namespace inside Clerk's `unsafeMetadata`.
  *
- * IMPORTANT: the Crystalica project uses the top-level `collections`
- * (and `followed`) keys in `unsafeMetadata`. BoardGameConn never reads or writes
- * those keys — its data is kept isolated under `unsafeMetadata.boardGameConn.collections`,
- * and all other keys are preserved on every update.
+ * Other applications may store unrelated keys in `unsafeMetadata`, including
+ * top-level `collections` and `followed` entries. BoardGameConn never reads or
+ * writes those keys — its data is kept isolated under
+ * `unsafeMetadata.boardGameConn.collections`, and all other keys are preserved
+ * on every update.
  */
 export const CLERK_METADATA_KEY = 'boardGameConn' as const;
 export const CLERK_COLLECTIONS_FIELD = 'collections' as const;
@@ -106,7 +107,7 @@ export function serializeCollections(collections: CollectionsMap): Record<string
   return ordered;
 }
 
-/** The string format used by Crystalica: `"uno:p,azul:w"`. */
+/** Legacy compact string format: `"uno:p,azul:w"`. */
 export function serializeCollectionsString(collections: CollectionsMap): string {
   return Object.entries(serializeCollections(collections))
     .map(([slug, state]) => `${slug}:${state}`)
@@ -156,7 +157,7 @@ export function countCollections(collections: CollectionsMap): { inCollection: n
 
 /**
  * Reads the BoardGameConn collection exclusively from `unsafeMetadata.boardGameConn.collections`.
- * Does not touch `unsafeMetadata.collections` (used by Crystalica).
+ * Does not touch any other top-level key in `unsafeMetadata`.
  */
 export function readClerkCollections(unsafeMetadata: unknown): CollectionsMap {
   if (!isPlainObject(unsafeMetadata)) return {};
@@ -184,7 +185,7 @@ export function buildCollectionsMetadataPatch(
 /**
  * The payload sent to `user.updateMetadata`: it contains exclusively the
  * `boardGameConn.collections` namespace, so `updateMetadata` (deep-merge) cannot
- * modify or delete Crystalica's keys (`collections`, `followed`) or other data.
+ * modify or delete unrelated keys in `unsafeMetadata` or any other data.
  */
 export function buildClerkCollectionsUpdate(
   previous: CollectionsMap,

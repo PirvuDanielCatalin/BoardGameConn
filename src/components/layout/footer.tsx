@@ -1,31 +1,30 @@
+'use client';
+
 import Link from 'next/link';
 import { CalendarDays, CheckCircle2, CircleDashed, Languages, Mail, MessageSquare, ShieldCheck } from 'lucide-react';
-import { formatTemplate, type DictionaryKey } from '@/i18n';
-import type { Locale } from '@/i18n/config';
-import { getDictionary } from '@/i18n';
-import type { FeatureFlags } from '@/lib/config';
+import { useI18n } from '@/i18n/client';
+import { useFeatures } from '@/components/providers/features';
 import { Logo } from './logo';
 
-function statusLabel(t: (key: DictionaryKey) => string, ok: boolean, demo = false): string {
-  if (ok) return t('footer.statusReady');
-  return demo ? t('footer.statusDemo') : t('footer.statusMissing');
-}
-
-export function Footer({ locale, features }: { locale: Locale; features: FeatureFlags }) {
-  const dictionary = getDictionary(locale);
-  const t = (key: DictionaryKey, vars?: Record<string, string | number>) => formatTemplate(dictionary[key], vars);
+export function Footer() {
+  const { t } = useI18n();
+  const features = useFeatures();
+  const statusLabel = (ok: boolean, demo = false): string => {
+    if (ok) return t('footer.statusReady');
+    return demo ? t('footer.statusDemo') : t('footer.statusMissing');
+  };
   const year = new Date().getFullYear();
 
   const integrations: { label: string; ok: boolean; demo?: boolean; icon: typeof CalendarDays }[] = [
     { label: t('footer.integrationClerk'), ok: features.clerk, demo: !features.clerk, icon: ShieldCheck },
-    { label: t('footer.integrationCalendar'), ok: features.googleCalendar, icon: CalendarDays },
+    { label: t('footer.integrationCalendar'), ok: features.calcom, icon: CalendarDays },
     { label: t('footer.integrationEmail'), ok: features.email, icon: Mail },
-    { label: t('footer.integrationSms'), ok: features.sms, icon: MessageSquare },
+    { label: t('footer.integrationWhatsapp'), ok: features.whatsapp, icon: MessageSquare },
   ];
 
   return (
     <footer className="mt-20 border-t-[3px] border-ink bg-ink text-paper">
-      <div className="container-page grid gap-10 py-12 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.4fr]">
+      <div className="container-page grid gap-10 py-12 md:grid-cols-2 lg:grid-cols-[1.4fr_0.9fr_0.9fr_1.3fr_1fr]">
         <div>
           <div className="inline-flex rounded-xl bg-paper px-3 py-2 text-ink">
             <Logo />
@@ -71,10 +70,20 @@ export function Footer({ locale, features }: { locale: Locale; features: Feature
                   }`}
                 >
                   {ok ? <CheckCircle2 className="h-3 w-3" aria-hidden="true" /> : <CircleDashed className="h-3 w-3" aria-hidden="true" />}
-                  {statusLabel(t, ok, demo)}
+                  {statusLabel(ok, demo)}
                 </span>
               </li>
             ))}
+          </ul>
+        </div>
+
+        <div>
+          <h2 className="font-display text-sm font-extrabold uppercase tracking-[0.14em] text-mustard">{t('footer.legalTitle')}</h2>
+          <ul className="mt-4 space-y-2.5 text-sm font-semibold">
+            <li><Link className="text-paper/85 transition hover:text-mustard" href="/legal/privacy">{t('footer.legalPrivacy')}</Link></li>
+            <li><Link className="text-paper/85 transition hover:text-mustard" href="/legal/gdpr">{t('footer.legalGdpr')}</Link></li>
+            <li><Link className="text-paper/85 transition hover:text-mustard" href="/legal/terms">{t('footer.legalTerms')}</Link></li>
+            <li><Link className="text-paper/85 transition hover:text-mustard" href="/legal/cookies">{t('footer.legalCookies')}</Link></li>
           </ul>
         </div>
       </div>

@@ -6,42 +6,46 @@ import { fileURLToPath } from 'node:url';
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const port = process.env.BGC_E2E_PORT || '3123';
 const host = '127.0.0.1';
-const dbPath = process.env.BGC_E2E_DB || path.join('/tmp/opencode/boardgameconn-e2e.db');
+const baseUrl = `http://${host}:${port}`;
+const stateDir =
+  process.env.BGC_E2E_STATE || path.join('/tmp/opencode/boardgameconn-e2e-state');
 const nextBin = path.join(projectRoot, 'node_modules', 'next', 'dist', 'bin', 'next');
 
-mkdirSync(path.dirname(dbPath), { recursive: true });
-for (const suffix of ['', '-wal', '-shm', '-journal']) {
-  rmSync(`${dbPath}${suffix}`, { force: true });
-}
+// Local Pages development state must start clean on every run.
+rmSync(stateDir, { recursive: true, force: true });
+mkdirSync(stateDir, { recursive: true });
 
 // The integrations are explicitly disabled in the test environment (demo mode, no external calls).
 const SANITIZED_KEYS = [
   'NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY',
   'CLERK_SECRET_KEY',
-  'GOOGLE_CALENDAR_ID',
-  'GOOGLE_CLIENT_ID',
-  'GOOGLE_CLIENT_SECRET',
-  'GOOGLE_REFRESH_TOKEN',
-  'GOOGLE_SERVICE_ACCOUNT_EMAIL',
-  'GOOGLE_PRIVATE_KEY',
-  'GOOGLE_IMPERSONATE_EMAIL',
+  'CALCOM_BASE_URL',
+  'CALCOM_API_KEY',
+  'CALCOM_EVENT_TYPE_ID',
   'RESEND_API_KEY',
   'RESEND_FROM_EMAIL',
   'RESEND_FROM_NAME',
-  'TWILIO_ACCOUNT_SID',
-  'TWILIO_AUTH_TOKEN',
-  'TWILIO_FROM_NUMBER',
+  'NEXT_PUBLIC_SENTRY_DSN',
+  'SENTRY_DSN',
+  'SENTRY_AUTH_TOKEN',
+  'SENTRY_ORG',
+  'SENTRY_PROJECT',
 ];
 
-const testEnv = {
+const sanitizedEnv = {
   ...process.env,
+  APP_URL: baseUrl,
   NEXT_TELEMETRY_DISABLED: '1',
-  DATABASE_PATH: dbPath,
-  PORT: port,
-  HOSTNAME: host,
-  APP_URL: `http://${host}:${port}`,
+  // Prevent Wrangler from loading local `.env` / `.dev.vars` secrets during tests.
+  CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV: 'false',
 };
-for (const key of SANITIZED_KEYS) testEnv[key] = '';
+for (const key of SANITIZED_KEYS) sanitizedEnv[key] = '';
+
+function wranglerBin() {
+  const local = path.join(projectRoot, 'node_modules', '.bin', 'wrangler');
+  if (existsSync(local)) return { command: local, prefix: [] };
+  return { command: 'npx', prefix: ['--yes', 'wrangler'] };
+}
 
 function run(command, args, env) {
   const result = spawnSync(command, args, { cwd: projectRoot, env, stdio: 'inherit' });
@@ -51,18 +55,41 @@ function run(command, args, env) {
   }
 }
 
-if (!existsSync(path.join(projectRoot, '.next', 'BUILD_ID'))) {
-  console.log('[BoardGameConn test] Nu există build de producție — rulez `next build`…');
-  run(process.execPath, [nextBin, 'build'], testEnv);
-}
+console.log('[BoardGameConn test] Construiesc exportul static Next.js…');
+run(process.execPath, [nextBin, 'build'], sanitizedEnv);
 
-console.log(`[BoardGameConn test] Pornesc serverul pe ${testEnv.APP_URL} (DB: ${dbPath})`);
+const wrangler = wranglerBin();
+console.log('[BoardGameConn test] Aplic migrațiile D1 locale…');
+run(
+  wrangler.command,
+  [...wrangler.prefix, 'd1', 'migrations', 'apply', 'boardgameconn', '--local', '--persist-to', stateDir],
+  sanitizedEnv,
+);
 
-const child = spawn(process.execPath, [nextBin, 'start', '-p', port, '-H', host], {
-  cwd: projectRoot,
-  env: testEnv,
-  stdio: 'inherit',
-});
+console.log(`[BoardGameConn test] Pornesc Cloudflare Pages dev pe ${baseUrl} (D1 local: ${stateDir})`);
+
+const child = spawn(
+  wrangler.command,
+  [
+    ...wrangler.prefix,
+    'pages',
+    'dev',
+    'out',
+    '--port',
+    String(port),
+    '--ip',
+    host,
+    '--persist-to',
+    stateDir,
+    '--binding',
+    `APP_URL=${baseUrl}`,
+  ],
+  {
+    cwd: projectRoot,
+    env: sanitizedEnv,
+    stdio: 'inherit',
+  },
+);
 
 function shutdown(signal) {
   if (child.exitCode === null) child.kill(signal);
@@ -74,8 +101,5 @@ process.on('exit', () => {
 });
 
 child.on('exit', (code) => {
-  for (const suffix of ['', '-wal', '-shm', '-journal']) {
-    rmSync(`${dbPath}${suffix}`, { force: true });
-  }
   process.exit(code ?? 0);
 });

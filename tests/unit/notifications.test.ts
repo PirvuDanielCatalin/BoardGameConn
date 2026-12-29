@@ -3,8 +3,7 @@ import {
   buildEmailEventInfo,
   buildEventCalendarDescription,
   buildEventIcs,
-  buildGoogleCalendarUrlForEvent,
-  buildSmsBody,
+  buildCalendarUrlForEvent,
   formatEventLocation,
   getEventPageUrl,
   getLocalizedGameNames,
@@ -12,6 +11,7 @@ import {
 import { buildCancellationEmail, buildInviteEmail, formatEventDay, formatWhenLine } from '@/lib/email';
 import { getNotificationTexts } from '@/lib/notification-texts';
 import { getClientIp, checkRateLimit, resetRateLimits } from '@/lib/rate-limit';
+import { buildWhatsAppCancelBody, buildWhatsAppInviteBody, buildWhatsAppUrl } from '@/lib/whatsapp';
 import { GAMES } from '@/data/games';
 import { makeEmailInfo, makeEvent, makeParticipant } from './fixtures';
 
@@ -40,7 +40,7 @@ describe('conținutul notificărilor de eveniment', () => {
     expect(formatEventLocation(makeEvent({ locationAddress: '' }))).toBe('Acasă la Andrei');
   });
 
-  it('descrie evenimentul în Google Calendar în limba evenimentului', () => {
+  it('descrie evenimentul pentru Cal.com în limba evenimentului', () => {
     const ro = buildEventCalendarDescription(makeEvent(), ['UNO', 'Azul'], 'https://bgc.ro');
     expect(ro).toContain('Jocuri: UNO, Azul');
     expect(ro).toContain('Organizator: Andrei Popescu');
@@ -57,8 +57,8 @@ describe('conținutul notificărilor de eveniment', () => {
     expect(en).toContain('Event page: https://bgc.ro/evenimente/evt_test_123');
   });
 
-  it('construiește linkul Google Calendar cu jocuri și organizator', () => {
-    const url = buildGoogleCalendarUrlForEvent(makeEvent(), ['UNO', 'Azul'], 'https://bgc.ro');
+  it('construiește linkul de calendar cu jocuri și organizator', () => {
+    const url = buildCalendarUrlForEvent(makeEvent(), ['UNO', 'Azul'], 'https://bgc.ro');
     const params = new URL(url).searchParams;
     expect(params.get('action')).toBe('TEMPLATE');
     expect(params.get('text')).toBe('Seară de jocuri');
@@ -70,16 +70,30 @@ describe('conținutul notificărilor de eveniment', () => {
     expect(params.get('location')).not.toContain('Meet');
   });
 
-  it('generează mesajul SMS în română și engleză', () => {
-    const ro = buildSmsBody(makeEvent());
+  it('generează mesajul și linkul WhatsApp în română și engleză', () => {
+    const ro = buildWhatsAppInviteBody(makeEvent());
     expect(ro).toContain('Invitație la „Seară de jocuri”');
     expect(ro).toContain('Acasă la Andrei');
     expect(ro).not.toContain('Meet');
 
-    const en = buildSmsBody(makeEvent({ locale: 'en' }));
+    const en = buildWhatsAppInviteBody(makeEvent({ locale: 'en' }));
     expect(en).toContain('Invitation to “Seară de jocuri”');
     expect(en).toContain('Acasă la Andrei');
     expect(en).not.toContain('Meet');
+
+    const cancelRo = buildWhatsAppCancelBody(makeEvent());
+    expect(cancelRo).toContain('Eveniment anulat');
+    expect(cancelRo).toContain('Seară de jocuri');
+    expect(cancelRo).toContain('Acasă la Andrei');
+
+    const cancelEn = buildWhatsAppCancelBody(makeEvent({ locale: 'en' }));
+    expect(cancelEn).toContain('Event cancelled');
+    expect(cancelEn).toContain('Seară de jocuri');
+    expect(cancelEn).toContain('Acasă la Andrei');
+
+    const url = buildWhatsAppUrl('+40 712 345 678', ro);
+    expect(url).toBe(`https://wa.me/40712345678?text=${encodeURIComponent(ro)}`);
+    expect(buildWhatsAppUrl('', ro)).toBeNull();
   });
 
   it('construiește fișierul ICS de invitație cu participanții cu email', () => {
@@ -146,7 +160,7 @@ describe('conținutul notificărilor de eveniment', () => {
     expect(ro.html).toContain('Ai fost invitat(ă)!');
     expect(ro.html).toContain('Andrei Popescu te invită la „Seară de jocuri”.');
     expect(ro.html).not.toContain('Google Meet');
-    expect(ro.html).toContain('Adaugă în Google Calendar');
+    expect(ro.html).toContain('Adaugă în calendarul tău');
     expect(ro.html).toContain(info.eventUrl);
     expect(ro.text).toContain('Maria');
     expect(ro.text).toContain('Jocuri: UNO · Azul');
@@ -164,7 +178,7 @@ describe('conținutul notificărilor de eveniment', () => {
     expect(en.html).toContain('You are invited!');
     expect(en.html).toContain('Games');
     expect(en.html).not.toContain('Join on Google Meet');
-    expect(en.text).toContain('Add to Google Calendar');
+    expect(en.text).toContain('Add to your calendar');
 
     const htmlLang = /<html lang="en">/.test(en.html);
     expect(htmlLang).toBe(true);
@@ -195,8 +209,8 @@ describe('conținutul notificărilor de eveniment', () => {
       Object.keys(getNotificationTexts('en')).sort(),
     );
     expect(getNotificationTexts('ro').emailHeading).not.toBe(getNotificationTexts('en').emailHeading);
-    expect(getNotificationTexts('ro').smsCancel).toContain('{title}');
-    expect(getNotificationTexts('en').smsCancel).toContain('{title}');
+    expect(getNotificationTexts('ro').whatsappCancel).toContain('{title}');
+    expect(getNotificationTexts('en').whatsappCancel).toContain('{title}');
   });
 
   it('are date valide pentru toate jocurile folosite în notificări', () => {

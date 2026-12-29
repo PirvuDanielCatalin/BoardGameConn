@@ -1,5 +1,5 @@
 import { INTL_LOCALES, type Locale } from '@/i18n/config';
-import { getEmailConfig } from './config';
+import { getEmailConfig, type EnvSource } from './config';
 import { encodeIcsBase64 } from './ics';
 import { getNotificationTexts } from './notification-texts';
 import { formatEventTimeRange } from './timezone';
@@ -223,8 +223,9 @@ async function sendViaResend(params: {
   ics: string;
   icsFilename: string;
   replyTo?: string | null;
+  env?: EnvSource;
 }): Promise<SendEmailResult> {
-  const config = getEmailConfig();
+  const config = getEmailConfig(params.env);
   if (!config) return { ok: false, skipped: true, error: 'Resend nu este configurat.' };
 
   const payload: Record<string, unknown> = {
@@ -278,6 +279,7 @@ export async function sendInviteEmail(params: {
   participantName: string;
   event: EmailEventInfo;
   ics: string;
+  env?: EnvSource;
 }): Promise<SendEmailResult> {
   const built = buildInviteEmail({ participantName: params.participantName, event: params.event });
   return sendViaResend({
@@ -286,6 +288,7 @@ export async function sendInviteEmail(params: {
     ics: params.ics,
     icsFilename: 'boardgameconn.ics',
     replyTo: params.event.organizerEmail,
+    env: params.env,
   });
 }
 
@@ -294,6 +297,7 @@ export async function sendCancellationEmail(params: {
   participantName: string;
   event: EmailEventInfo;
   ics: string;
+  env?: EnvSource;
 }): Promise<SendEmailResult> {
   const built = buildCancellationEmail({ participantName: params.participantName, event: params.event });
   return sendViaResend({
@@ -302,5 +306,6 @@ export async function sendCancellationEmail(params: {
     ics: params.ics,
     icsFilename: 'boardgameconn-cancelled.ics',
     replyTo: params.event.organizerEmail,
+    env: params.env,
   });
 }

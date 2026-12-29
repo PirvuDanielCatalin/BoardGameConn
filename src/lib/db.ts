@@ -1,6 +1,3 @@
-import Database from 'better-sqlite3';
-import fs from 'node:fs';
-import path from 'node:path';
 import type { Locale } from '@/i18n/config';
 import type {
   CalendarStatus,
@@ -13,6 +10,25 @@ import type {
 } from './event-types';
 import { maskEmail, maskPhone } from './event-types';
 
+/** Minimal D1 types so shared code works both in Pages Functions and in unit tests. */
+export interface D1Result<T = unknown> {
+  results?: T[];
+  success?: boolean;
+  meta?: unknown;
+}
+
+export interface D1PreparedStatement {
+  bind(...values: unknown[]): D1PreparedStatement;
+  first<T = Record<string, unknown>>(colName?: string): Promise<T | null>;
+  all<T = Record<string, unknown>>(): Promise<D1Result<T>>;
+  run(): Promise<D1Result>;
+}
+
+export interface D1Database {
+  prepare(query: string): D1PreparedStatement;
+  batch<T = unknown>(statements: D1PreparedStatement[]): Promise<D1Result<T>[]>;
+}
+
 export interface EventRecord {
   id: string;
   title: string;
@@ -22,9 +38,9 @@ export interface EventRecord {
   timeZone: string;
   locationName: string;
   locationAddress: string;
-  googleEventId: string | null;
-  googleCalendarId: string | null;
-  googleHtmlLink: string | null;
+  calcomBookingUid: string | null;
+  calcomBookingId: string | null;
+  calendarUrl: string | null;
   calendarStatus: CalendarStatus;
   calendarError: string | null;
   isPublic: boolean;
@@ -50,10 +66,6 @@ export interface ParticipantRecord {
   emailProvider: string | null;
   emailError: string | null;
   emailSentAt: string | null;
-  smsStatus: ChannelStatus;
-  smsProvider: string | null;
-  smsError: string | null;
-  smsSentAt: string | null;
   position: number;
   createdAt: string;
 }
@@ -96,9 +108,9 @@ interface EventRow {
   time_zone: string;
   location_name: string;
   location_address: string;
-  google_event_id: string | null;
-  google_calendar_id: string | null;
-  google_html_link: string | null;
+  calcom_booking_uid: string | null;
+  calcom_booking_id: string | null;
+  calendar_url: string | null;
   calendar_status: string;
   calendar_error: string | null;
   is_public: number;
@@ -124,109 +136,12 @@ interface ParticipantRow {
   email_provider: string | null;
   email_error: string | null;
   email_sent_at: string | null;
-  sms_status: string;
-  sms_provider: string | null;
-  sms_error: string | null;
-  sms_sent_at: string | null;
   position: number;
   created_at: string;
 }
 
 interface CountRow {
   participant_count: number;
-}
-
-const SCHEMA = `
-CREATE TABLE IF NOT EXISTS events (
-  id TEXT PRIMARY KEY,
-  title TEXT NOT NULL,
-  description TEXT NOT NULL DEFAULT '',
-  starts_at TEXT NOT NULL,
-  ends_at TEXT NOT NULL,
-  time_zone TEXT NOT NULL,
-  location_name TEXT NOT NULL,
-  location_address TEXT NOT NULL DEFAULT '',
-  google_event_id TEXT,
-  google_calendar_id TEXT,
-  google_html_link TEXT,
-  calendar_status TEXT NOT NULL DEFAULT 'skipped',
-  calendar_error TEXT,
-  is_public INTEGER NOT NULL DEFAULT 1,
-  status TEXT NOT NULL DEFAULT 'active',
-  locale TEXT NOT NULL DEFAULT 'ro',
-  organizer_id TEXT,
-  organizer_key_hash TEXT,
-  organizer_name TEXT NOT NULL,
-  organizer_email TEXT,
-  send_invites INTEGER NOT NULL DEFAULT 1,
-  created_at TEXT NOT NULL,
-  updated_at TEXT NOT NULL,
-  cancelled_at TEXT
-);
-
-CREATE TABLE IF NOT EXISTS event_games (
-  event_id TEXT NOT NULL REFERENCES events(id) ON DELETE CASCADE,
-  slug TEXT NOT NULL,
-  position INTEGER NOT NULL,
-  PRIMARY KEY (event_id, slug)
-);
-
-CREATE TABLE IF NOT EXISTS participants (
-  id TEXT PRIMARY KEY,
-  event_id TEXT NOT NULL REFERENCES events(id) ON DELETE CASCADE,
-  name TEXT NOT NULL,
-  email TEXT,
-  phone TEXT,
-  email_status TEXT NOT NULL DEFAULT 'pending',
-  email_provider TEXT,
-  email_error TEXT,
-  email_sent_at TEXT,
-  sms_status TEXT NOT NULL DEFAULT 'pending',
-  sms_provider TEXT,
-  sms_error TEXT,
-  sms_sent_at TEXT,
-  position INTEGER NOT NULL DEFAULT 0,
-  created_at TEXT NOT NULL
-);
-
-CREATE INDEX IF NOT EXISTS idx_events_starts_at ON events(starts_at);
-CREATE INDEX IF NOT EXISTS idx_events_organizer_id ON events(organizer_id);
-CREATE INDEX IF NOT EXISTS idx_events_organizer_key ON events(organizer_key_hash);
-CREATE INDEX IF NOT EXISTS idx_participants_event ON participants(event_id, position);
-CREATE INDEX IF NOT EXISTS idx_event_games_event ON event_games(event_id, position);
-`;
-
-function resolveDbPath(): string {
-  return process.env.DATABASE_PATH?.trim() || path.join(process.cwd(), 'data', 'boardgameconn.db');
-}
-
-function createConnection(): Database.Database {
-  const dbPath = resolveDbPath();
-  if (dbPath !== ':memory:') {
-    fs.mkdirSync(path.dirname(dbPath), { recursive: true });
-  }
-  const db = new Database(dbPath);
-  db.pragma('journal_mode = WAL');
-  db.pragma('foreign_keys = ON');
-  db.exec(SCHEMA);
-  return db;
-}
-
-const globalForDb = globalThis as unknown as { __bgcDb?: Database.Database };
-
-/** Dedicated SQLite connection (lazy, reused between requests in the same process). */
-export function getDb(): Database.Database {
-  if (!globalForDb.__bgcDb || !globalForDb.__bgcDb.open) {
-    globalForDb.__bgcDb = createConnection();
-  }
-  return globalForDb.__bgcDb;
-}
-
-export function closeDb(): void {
-  if (globalForDb.__bgcDb?.open) {
-    globalForDb.__bgcDb.close();
-  }
-  globalForDb.__bgcDb = undefined;
 }
 
 function mapEventRow(row: EventRow): EventRecord {
@@ -239,9 +154,9 @@ function mapEventRow(row: EventRow): EventRecord {
     timeZone: row.time_zone,
     locationName: row.location_name,
     locationAddress: row.location_address,
-    googleEventId: row.google_event_id,
-    googleCalendarId: row.google_calendar_id,
-    googleHtmlLink: row.google_html_link,
+    calcomBookingUid: row.calcom_booking_uid,
+    calcomBookingId: row.calcom_booking_id,
+    calendarUrl: row.calendar_url,
     calendarStatus: isCalendarStatus(row.calendar_status) ? row.calendar_status : 'skipped',
     calendarError: row.calendar_error,
     isPublic: row.is_public === 1,
@@ -277,100 +192,106 @@ function mapParticipantRow(row: ParticipantRow): ParticipantRecord {
     emailProvider: row.email_provider,
     emailError: row.email_error,
     emailSentAt: row.email_sent_at,
-    smsStatus: isChannelStatus(row.sms_status) ? row.sms_status : 'pending',
-    smsProvider: row.sms_provider,
-    smsError: row.sms_error,
-    smsSentAt: row.sms_sent_at,
     position: row.position,
     createdAt: row.created_at,
   };
 }
 
-/** We save the event, games and participants in a single transaction. */
-export function insertEvent(
+/** Saves the event, games and participants atomically in one D1 batch. */
+export async function insertEvent(
+  db: D1Database,
   event: NewEventRecord,
   games: string[],
   participants: NewParticipantRecord[],
-): void {
-  const db = getDb();
-  const insertEventStmt = db.prepare(`
-    INSERT INTO events (
-      id, title, description, starts_at, ends_at, time_zone, location_name, location_address,
-      is_public, status, locale, organizer_id, organizer_key_hash, organizer_name,
-      organizer_email, send_invites, created_at, updated_at
-    ) VALUES (
-      @id, @title, @description, @startsAt, @endsAt, @timeZone, @locationName, @locationAddress,
-      @isPublic, 'active', @locale, @organizerId, @organizerKeyHash, @organizerName,
-      @organizerEmail, @sendInvites, @createdAt, @updatedAt
-    )
-  `);
-  const insertGameStmt = db.prepare(
+): Promise<void> {
+  const statements: D1PreparedStatement[] = [];
+
+  statements.push(
+    db
+      .prepare(
+        `INSERT INTO events (
+          id, title, description, starts_at, ends_at, time_zone, location_name, location_address,
+          is_public, status, locale, organizer_id, organizer_key_hash, organizer_name,
+          organizer_email, send_invites, created_at, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .bind(
+        event.id,
+        event.title,
+        event.description,
+        event.startsAt,
+        event.endsAt,
+        event.timeZone,
+        event.locationName,
+        event.locationAddress,
+        event.isPublic ? 1 : 0,
+        event.locale,
+        event.organizerId,
+        event.organizerKeyHash,
+        event.organizerName,
+        event.organizerEmail,
+        event.sendInvites ? 1 : 0,
+        event.createdAt,
+        event.updatedAt,
+      ),
+  );
+
+  const insertGame = db.prepare(
     'INSERT INTO event_games (event_id, slug, position) VALUES (?, ?, ?)',
   );
-  const insertParticipantStmt = db.prepare(`
-    INSERT INTO participants (id, event_id, name, email, phone, position, created_at)
-    VALUES (@id, @eventId, @name, @email, @phone, @position, @createdAt)
-  `);
-
-  const tx = db.transaction(() => {
-    insertEventStmt.run({
-      id: event.id,
-      title: event.title,
-      description: event.description,
-      startsAt: event.startsAt,
-      endsAt: event.endsAt,
-      timeZone: event.timeZone,
-      locationName: event.locationName,
-      locationAddress: event.locationAddress,
-      isPublic: event.isPublic ? 1 : 0,
-      locale: event.locale,
-      organizerId: event.organizerId,
-      organizerKeyHash: event.organizerKeyHash,
-      organizerName: event.organizerName,
-      organizerEmail: event.organizerEmail,
-      sendInvites: event.sendInvites ? 1 : 0,
-      createdAt: event.createdAt,
-      updatedAt: event.updatedAt,
-    });
-    games.forEach((slug, index) => insertGameStmt.run(event.id, slug, index));
-    for (const participant of participants) {
-      insertParticipantStmt.run({
-        id: participant.id,
-        eventId: event.id,
-        name: participant.name,
-        email: participant.email ?? null,
-        phone: participant.phone ?? null,
-        position: participant.position,
-        createdAt: participant.createdAt,
-      });
-    }
+  games.forEach((slug, index) => {
+    statements.push(insertGame.bind(event.id, slug, index));
   });
-  tx();
+
+  const insertParticipant = db.prepare(
+    'INSERT INTO participants (id, event_id, name, email, phone, position, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+  );
+  for (const participant of participants) {
+    statements.push(
+      insertParticipant.bind(
+        participant.id,
+        event.id,
+        participant.name,
+        participant.email ?? null,
+        participant.phone ?? null,
+        participant.position,
+        participant.createdAt,
+      ),
+    );
+  }
+
+  await db.batch(statements);
 }
 
-export function getEventRecord(id: string): EventRecord | null {
-  const row = getDb().prepare('SELECT * FROM events WHERE id = ?').get(id) as EventRow | undefined;
+export async function getEventRecord(db: D1Database, id: string): Promise<EventRecord | null> {
+  const row = await db.prepare('SELECT * FROM events WHERE id = ?').bind(id).first<EventRow>();
   return row ? mapEventRow(row) : null;
 }
 
-export function getEventGames(eventId: string): string[] {
-  const rows = getDb()
+export async function getEventGames(db: D1Database, eventId: string): Promise<string[]> {
+  const result = await db
     .prepare('SELECT slug FROM event_games WHERE event_id = ? ORDER BY position ASC')
-    .all(eventId) as { slug: string }[];
-  return rows.map((row) => row.slug);
+    .bind(eventId)
+    .all<{ slug: string }>();
+  return (result.results ?? []).map((row) => row.slug);
 }
 
-export function getParticipantRecords(eventId: string): ParticipantRecord[] {
-  const rows = getDb()
+export async function getParticipantRecords(
+  db: D1Database,
+  eventId: string,
+): Promise<ParticipantRecord[]> {
+  const result = await db
     .prepare('SELECT * FROM participants WHERE event_id = ? ORDER BY position ASC')
-    .all(eventId) as ParticipantRow[];
-  return rows.map(mapParticipantRow);
+    .bind(eventId)
+    .all<ParticipantRow>();
+  return (result.results ?? []).map(mapParticipantRow);
 }
 
-export function getParticipantRecord(id: string): ParticipantRecord | null {
-  const row = getDb().prepare('SELECT * FROM participants WHERE id = ?').get(id) as
-    | ParticipantRow
-    | undefined;
+export async function getParticipantRecord(
+  db: D1Database,
+  id: string,
+): Promise<ParticipantRecord | null> {
+  const row = await db.prepare('SELECT * FROM participants WHERE id = ?').bind(id).first<ParticipantRow>();
   return row ? mapParticipantRow(row) : null;
 }
 
@@ -399,9 +320,6 @@ function toParticipantView(participant: ParticipantRecord, canManage: boolean): 
       emailStatus: participant.emailStatus,
       emailProvider: participant.emailProvider,
       emailError: participant.emailError,
-      smsStatus: participant.smsStatus,
-      smsProvider: participant.smsProvider,
-      smsError: participant.smsError,
     };
   }
   return {
@@ -414,19 +332,21 @@ function toParticipantView(participant: ParticipantRecord, canManage: boolean): 
     emailStatus: null,
     emailProvider: null,
     emailError: null,
-    smsStatus: null,
-    smsProvider: null,
-    smsError: null,
   };
 }
 
-export function getEventDetail(id: string, viewer?: EventViewer | null): EventDetail | null {
-  const event = getEventRecord(id);
+export async function getEventDetail(
+  db: D1Database,
+  id: string,
+  viewer?: EventViewer | null,
+): Promise<EventDetail | null> {
+  const event = await getEventRecord(db, id);
   if (!event) return null;
   const canManage = isEventOrganizer(event, viewer);
-  const participants = getParticipantRecords(id).map((participant) =>
-    toParticipantView(participant, canManage),
-  );
+  const [participants, games] = await Promise.all([
+    getParticipantRecords(db, id),
+    getEventGames(db, id),
+  ]);
   return {
     id: event.id,
     title: event.title,
@@ -436,7 +356,7 @@ export function getEventDetail(id: string, viewer?: EventViewer | null): EventDe
     timeZone: event.timeZone,
     locationName: event.locationName,
     locationAddress: event.locationAddress,
-    googleCalendarUrl: event.googleHtmlLink,
+    calendarUrl: event.calendarUrl,
     calendarStatus: event.calendarStatus,
     calendarError: canManage ? event.calendarError : null,
     isPublic: event.isPublic,
@@ -446,8 +366,8 @@ export function getEventDetail(id: string, viewer?: EventViewer | null): EventDe
     organizerEmail: canManage ? event.organizerEmail : null,
     sendInvites: event.sendInvites,
     canManage,
-    games: getEventGames(id),
-    participants,
+    games,
+    participants: participants.map((participant) => toParticipantView(participant, canManage)),
     createdAt: event.createdAt,
     updatedAt: event.updatedAt,
     cancelledAt: event.cancelledAt,
@@ -473,32 +393,45 @@ function toListItem(event: EventRecord, games: string[], participantCount: numbe
   };
 }
 
+async function enrichListItems(db: D1Database, rows: EventRow[]): Promise<EventListItem[]> {
+  const items: EventListItem[] = [];
+  for (const row of rows) {
+    const event = mapEventRow(row);
+    const [games, countResult] = await Promise.all([
+      getEventGames(db, event.id),
+      db
+        .prepare('SELECT COUNT(*) AS participant_count FROM participants WHERE event_id = ?')
+        .bind(event.id)
+        .first<CountRow>(),
+    ]);
+    items.push(toListItem(event, games, Number(countResult?.participant_count ?? 0)));
+  }
+  return items;
+}
+
 /** Public upcoming or in-progress events (excludes cancelled or hidden ones). */
-export function listPublicEvents(now: Date = new Date(), limit = 60): EventListItem[] {
-  const db = getDb();
-  const rows = db
+export async function listPublicEvents(
+  db: D1Database,
+  now: Date = new Date(),
+  limit = 60,
+): Promise<EventListItem[]> {
+  const result = await db
     .prepare(
       `SELECT * FROM events
        WHERE is_public = 1 AND status = 'active' AND ends_at >= ?
        ORDER BY starts_at ASC LIMIT ?`,
     )
-    .all(now.toISOString(), limit) as EventRow[];
-  const gamesStmt = db.prepare('SELECT slug FROM event_games WHERE event_id = ? ORDER BY position ASC');
-  const countStmt = db.prepare('SELECT COUNT(*) AS participant_count FROM participants WHERE event_id = ?');
-  return rows.map((row) => {
-    const event = mapEventRow(row);
-    const games = (gamesStmt.all(event.id) as { slug: string }[]).map((g) => g.slug);
-    const count = (countStmt.get(event.id) as CountRow | undefined)?.participant_count ?? 0;
-    return toListItem(event, games, count);
-  });
+    .bind(now.toISOString(), limit)
+    .all<EventRow>();
+  return enrichListItems(db, result.results ?? []);
 }
 
 /** Events created by the current organizer (Clerk and/or this device's key). */
-export function listOrganizerEvents(
+export async function listOrganizerEvents(
+  db: D1Database,
   viewer: Pick<EventViewer, 'userId' | 'organizerKeyHash'>,
   limit = 80,
-): EventListItem[] {
-  const db = getDb();
+): Promise<EventListItem[]> {
   const conditions: string[] = [];
   const params: string[] = [];
   if (viewer.userId) {
@@ -510,54 +443,52 @@ export function listOrganizerEvents(
     params.push(viewer.organizerKeyHash);
   }
   if (conditions.length === 0) return [];
-  const rows = db
-    .prepare(
-      `SELECT * FROM events WHERE (${conditions.join(' OR ')}) ORDER BY starts_at DESC LIMIT ?`,
-    )
-    .all(...params, limit) as EventRow[];
-  const gamesStmt = db.prepare('SELECT slug FROM event_games WHERE event_id = ? ORDER BY position ASC');
-  const countStmt = db.prepare('SELECT COUNT(*) AS participant_count FROM participants WHERE event_id = ?');
-  return rows.map((row) => {
-    const event = mapEventRow(row);
-    const games = (gamesStmt.all(event.id) as { slug: string }[]).map((g) => g.slug);
-    const count = (countStmt.get(event.id) as CountRow | undefined)?.participant_count ?? 0;
-    return toListItem(event, games, count);
-  });
+  const result = await db
+    .prepare(`SELECT * FROM events WHERE (${conditions.join(' OR ')}) ORDER BY starts_at DESC LIMIT ?`)
+    .bind(...params, limit)
+    .all<EventRow>();
+  return enrichListItems(db, result.results ?? []);
 }
 
 export interface CalendarUpdate {
-  googleEventId?: string | null;
-  googleCalendarId?: string | null;
-  googleHtmlLink?: string | null;
+  calcomBookingUid?: string | null;
+  calcomBookingId?: string | null;
+  calendarUrl?: string | null;
   calendarStatus?: CalendarStatus;
   calendarError?: string | null;
 }
 
-export function updateEventCalendar(id: string, update: CalendarUpdate): void {
+export async function updateEventCalendar(
+  db: D1Database,
+  id: string,
+  update: CalendarUpdate,
+): Promise<void> {
   const sets: string[] = [];
-  const params: Record<string, unknown> = { id, updatedAt: new Date().toISOString() };
+  const params: unknown[] = [];
   const map: Record<keyof CalendarUpdate, string> = {
-    googleEventId: 'google_event_id',
-    googleCalendarId: 'google_calendar_id',
-    googleHtmlLink: 'google_html_link',
+    calcomBookingUid: 'calcom_booking_uid',
+    calcomBookingId: 'calcom_booking_id',
+    calendarUrl: 'calendar_url',
     calendarStatus: 'calendar_status',
     calendarError: 'calendar_error',
   };
   for (const key of Object.keys(update) as (keyof CalendarUpdate)[]) {
     const column = map[key];
-    sets.push(`${column} = @${key}`);
-    params[key] = update[key] ?? null;
+    sets.push(`${column} = ?`);
+    params.push(update[key] ?? null);
   }
   if (sets.length === 0) return;
-  sets.push('updated_at = @updatedAt');
-  getDb().prepare(`UPDATE events SET ${sets.join(', ')} WHERE id = @id`).run(params);
+  sets.push('updated_at = ?');
+  params.push(new Date().toISOString(), id);
+  await db.prepare(`UPDATE events SET ${sets.join(', ')} WHERE id = ?`).bind(...params).run();
 }
 
-export function markEventCancelled(id: string): void {
+export async function markEventCancelled(db: D1Database, id: string): Promise<void> {
   const now = new Date().toISOString();
-  getDb()
+  await db
     .prepare("UPDATE events SET status = 'cancelled', cancelled_at = ?, updated_at = ? WHERE id = ?")
-    .run(now, now, id);
+    .bind(now, now, id)
+    .run();
 }
 
 export interface ChannelUpdate {
@@ -567,36 +498,25 @@ export interface ChannelUpdate {
   sentAt?: string | null;
 }
 
-export function updateParticipantEmail(id: string, update: ChannelUpdate): void {
-  getDb()
+export async function updateParticipantEmail(
+  db: D1Database,
+  id: string,
+  update: ChannelUpdate,
+): Promise<void> {
+  await db
     .prepare(
       `UPDATE participants
-       SET email_status = @status, email_provider = @provider, email_error = @error,
-           email_sent_at = CASE WHEN @status = 'sent' THEN @sentAt ELSE email_sent_at END
-       WHERE id = @id`,
+       SET email_status = ?, email_provider = ?, email_error = ?,
+           email_sent_at = CASE WHEN ? = 'sent' THEN ? ELSE email_sent_at END
+       WHERE id = ?`,
     )
-    .run({
+    .bind(
+      update.status,
+      update.provider ?? null,
+      update.error ?? null,
+      update.status,
+      update.sentAt ?? new Date().toISOString(),
       id,
-      status: update.status,
-      provider: update.provider ?? null,
-      error: update.error ?? null,
-      sentAt: update.sentAt ?? new Date().toISOString(),
-    });
-}
-
-export function updateParticipantSms(id: string, update: ChannelUpdate): void {
-  getDb()
-    .prepare(
-      `UPDATE participants
-       SET sms_status = @status, sms_provider = @provider, sms_error = @error,
-           sms_sent_at = CASE WHEN @status = 'sent' THEN @sentAt ELSE sms_sent_at END
-       WHERE id = @id`,
     )
-    .run({
-      id,
-      status: update.status,
-      provider: update.provider ?? null,
-      error: update.error ?? null,
-      sentAt: update.sentAt ?? new Date().toISOString(),
-    });
+    .run();
 }

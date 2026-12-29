@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import {
   ArrowRight,
   CalendarDays,
@@ -83,14 +82,14 @@ export function EventCard({
             ) : null}
           </div>
           <h3 className="mt-1.5 font-display text-xl font-extrabold leading-tight text-ink">
-            <Link
+            <a
               href={href}
               className={`rounded-sm transition hover:text-forest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest ${
                 cancelled ? 'line-through decoration-terra decoration-2' : ''
               }`}
             >
               {event.title}
-            </Link>
+            </a>
           </h3>
           <p className="mt-1.5 flex items-start gap-1.5 text-sm font-semibold leading-snug text-muted">
             <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-terra" aria-hidden="true" />
@@ -145,13 +144,13 @@ export function EventCard({
               <span className="max-w-[8rem] truncate">{timeZoneLabel}</span>
             </span>
           </p>
-          <Link
+          <a
             href={href}
             className="inline-flex shrink-0 items-center gap-1.5 rounded-lg text-sm font-extrabold text-forest transition hover:gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
           >
             {t('events.viewDetails')}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
+          </a>
         </div>
       </div>
     </article>

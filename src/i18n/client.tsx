@@ -7,13 +7,12 @@ import {
   useEffect,
   useMemo,
   useState,
-  useTransition,
   type ReactNode,
 } from 'react';
-import { useRouter } from 'next/navigation';
 import {
   LOCALE_COOKIE,
   LOCALE_STORAGE_KEY,
+  isLocale,
   type Locale,
 } from './config';
 import { getDictionary, formatTemplate, type DictionaryKey } from './index';
@@ -29,6 +28,27 @@ interface I18nContextValue {
 
 const I18nContext = createContext<I18nContextValue | null>(null);
 
+function readStoredLocale(fallback: Locale): Locale {
+  try {
+    const match = document.cookie
+      .split('; ')
+      .find((row) => row.startsWith(`${LOCALE_COOKIE}=`));
+    if (match) {
+      const cookieValue = decodeURIComponent(match.slice(LOCALE_COOKIE.length + 1));
+      if (isLocale(cookieValue)) return cookieValue;
+    }
+  } catch {
+    // Cookies may be unavailable (restricted mode) — fall through to localStorage.
+  }
+  try {
+    const stored = window.localStorage.getItem(LOCALE_STORAGE_KEY);
+    if (isLocale(stored)) return stored;
+  } catch {
+    // localStorage may be unavailable.
+  }
+  return fallback;
+}
+
 export function I18nProvider({
   initialLocale,
   children,
@@ -36,13 +56,11 @@ export function I18nProvider({
   initialLocale: Locale;
   children: ReactNode;
 }) {
-  const router = useRouter();
   const [locale, setLocaleState] = useState<Locale>(initialLocale);
-  const [isPending, startTransition] = useTransition();
 
-  // When the server re-renders (after router.refresh), we take the language from the cookie.
+  // Static export always starts with the default locale; restore the visitor's saved choice in the browser.
   useEffect(() => {
-    setLocaleState(initialLocale);
+    setLocaleState(readStoredLocale(initialLocale));
   }, [initialLocale]);
 
   useEffect(() => {
@@ -60,11 +78,8 @@ export function I18nProvider({
         // localStorage may be unavailable (restricted private mode) — the cookie remains the source of truth.
       }
       setLocaleState(next);
-      startTransition(() => {
-        router.refresh();
-      });
     },
-    [locale, router],
+    [locale],
   );
 
   const dictionary = useMemo(() => getDictionary(locale), [locale]);
@@ -75,8 +90,8 @@ export function I18nProvider({
   );
 
   const value = useMemo<I18nContextValue>(
-    () => ({ locale, setLocale, t, isPending }),
-    [locale, setLocale, t, isPending],
+    () => ({ locale, setLocale, t, isPending: false }),
+    [locale, setLocale, t],
   );
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;

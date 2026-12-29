@@ -1,3 +1,5 @@
+'use client';
+
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -21,8 +23,7 @@ import {
 } from 'lucide-react';
 import { GAMES } from '@/data/games';
 import { getLocalizedGame, getLocalizedGames } from '@/data/localize';
-import { createTranslator } from '@/i18n';
-import { getLocale } from '@/i18n/server';
+import { useI18n } from '@/i18n/client';
 import { GameArtwork } from '@/components/games/game-artwork';
 import { GameCard } from '@/components/games/game-card';
 import { LanguageSwitcher } from '@/components/layout/language-switcher';
@@ -31,9 +32,8 @@ const FEATURED_SLUGS = ['uno', 'azul', 'wingspan', 'ticket-to-ride', 'saboteur',
 const HERO_MAIN_SLUG = 'wingspan';
 const HERO_SIDE_SLUGS = ['azul', 'ticket-to-ride'];
 
-export default async function HomePage() {
-  const locale = await getLocale();
-  const t = createTranslator(locale);
+export default function HomePage() {
+  const { locale, t } = useI18n();
   const games = getLocalizedGames(locale);
   const featured = FEATURED_SLUGS.map((slug) => games.find((game) => game.slug === slug)).filter(
     (game): game is NonNullable<typeof game> => Boolean(game),
@@ -370,7 +370,7 @@ export default async function HomePage() {
               <div className="mt-4 grid grid-cols-3 gap-2">
                 <div className="flex flex-col items-center gap-1 rounded-xl border-2 border-ink/15 bg-paper px-2 py-2.5 text-center">
                   <CalendarDays className="h-4 w-4 text-teal" aria-hidden="true" />
-                  <span className="text-[11px] font-extrabold text-ink">Calendar</span>
+                  <span className="text-[11px] font-extrabold text-ink">Cal.com</span>
                 </div>
                 <div className="flex flex-col items-center gap-1 rounded-xl border-2 border-ink/15 bg-paper px-2 py-2.5 text-center">
                   <Mail className="h-4 w-4 text-terra" aria-hidden="true" />
@@ -378,13 +378,13 @@ export default async function HomePage() {
                 </div>
                 <div className="flex flex-col items-center gap-1 rounded-xl border-2 border-ink/15 bg-paper px-2 py-2.5 text-center">
                   <MessageSquare className="h-4 w-4 text-forest" aria-hidden="true" />
-                  <span className="text-[11px] font-extrabold text-ink">SMS</span>
+                  <span className="text-[11px] font-extrabold text-ink">WhatsApp</span>
                 </div>
               </div>
 
               <p className="mt-4 flex items-center justify-center gap-1.5 text-[11px] font-bold text-muted">
                 <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
-                Email · .ics · Calendar · SMS
+                Email · .ics · Cal.com · WhatsApp
               </p>
             </div>
 

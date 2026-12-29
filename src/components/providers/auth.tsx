@@ -10,7 +10,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { useAuth, useClerk, useUser } from '@clerk/nextjs';
+import { useAuth, useClerk, useUser } from '@clerk/react';
 import type { Locale } from '@/i18n/config';
 import { useT } from '@/i18n/client';
 import {

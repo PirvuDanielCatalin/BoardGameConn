@@ -4,12 +4,12 @@ import './globals.css';
 import { AppProviders } from '@/components/providers/app-providers';
 import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
+import { SkipLink } from '@/components/layout/skip-link';
 import { DemoBanner } from '@/components/layout/demo-banner';
 import { InstallCard } from '@/components/pwa/install-card';
 import { OfflineBanner } from '@/components/pwa/offline-banner';
 import { ServiceWorkerRegister } from '@/components/pwa/service-worker-register';
-import { getDictionary, formatTemplate, type DictionaryKey } from '@/i18n';
-import { getLocale } from '@/i18n/server';
+import { DEFAULT_LOCALE, formatTemplate, getDictionary, type DictionaryKey } from '@/i18n';
 import { getClerkPublishableKey, getConfiguredAppUrl, getFeatureFlags } from '@/lib/config';
 import { IOS_SPLASH_SCREENS } from '@/lib/ios-splash';
 
@@ -37,8 +37,8 @@ function resolveMetadataBase(): URL {
   return new URL('http://localhost:3000');
 }
 
-export async function generateMetadata(): Promise<Metadata> {
-  const locale = await getLocale();
+export function generateMetadata(): Metadata {
+  const locale = DEFAULT_LOCALE;
   const dictionary = getDictionary(locale);
   const t = (key: DictionaryKey, vars?: Record<string, string | number>) => formatTemplate(dictionary[key], vars);
   return {
@@ -93,9 +93,8 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
 };
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const locale = await getLocale();
-  const dictionary = getDictionary(locale);
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const locale = DEFAULT_LOCALE;
   const features = getFeatureFlags();
   const publishableKey = getClerkPublishableKey();
 
@@ -104,20 +103,17 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="min-h-screen bg-paper font-body text-ink antialiased">
         <AppProviders
           initialLocale={locale}
-          clerkEnabled={features.clerk}
           publishableKey={publishableKey}
           features={features}
         >
-          <a href="#main" className="skip-link">
-            {dictionary['nav.skipToContent']}
-          </a>
+          <SkipLink />
           <OfflineBanner />
           <DemoBanner />
           <Header />
           <main id="main" className="min-h-[60vh]">
             {children}
           </main>
-          <Footer locale={locale} features={features} />
+          <Footer />
           <InstallCard />
           <ServiceWorkerRegister />
         </AppProviders>

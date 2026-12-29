@@ -1,4 +1,5 @@
 import { readClerkCollections, type CollectionsMap } from './collections';
+import type { EnvSource } from './config';
 
 /** The public profile exposed by BoardGameConn — no email, phone or other private data. */
 export interface PublicProfile {
@@ -40,7 +41,7 @@ function nonEmptyString(value: unknown): string | null {
 
 /**
  * Transforms the Clerk response into a safe public profile. Reads the collection exclusively
- * from `unsafeMetadata.boardGameConn.collections` — Crystalica's keys are not touched.
+ * from `unsafeMetadata.boardGameConn.collections` — other metadata keys are not touched.
  */
 export function parseClerkPublicProfile(raw: unknown, fallbackUsername: string): PublicProfile | null {
   if (typeof raw !== 'object' || raw === null) return null;
@@ -66,11 +67,15 @@ export function parseClerkPublicProfile(raw: unknown, fallbackUsername: string):
 }
 
 /**
- * Looks up a Clerk user by username through the Clerk Backend API, just as in Crystalica.
+ * Looks up a Clerk user by username through the Clerk Backend API.
  * The secret key stays exclusively on the server; without a Clerk configuration the profile does not exist.
  */
-export async function fetchPublicProfile(username: string): Promise<PublicProfile | null> {
-  const secretKey = process.env.CLERK_SECRET_KEY?.trim();
+export async function fetchPublicProfile(
+  username: string,
+  env: EnvSource = process.env,
+): Promise<PublicProfile | null> {
+  const rawSecret = env.CLERK_SECRET_KEY;
+  const secretKey = typeof rawSecret === 'string' ? rawSecret.trim() : '';
   if (!secretKey) return null;
 
   const normalized = normalizePublicUsername(username);

@@ -1,5 +1,4 @@
-import { formatTemplate } from '@/i18n';
-import { getEmailConfig, getGoogleConfig, getSmsConfig } from './config';
+import { getCalcomConfig, getEmailConfig, type EnvSource } from './config';
 import {
   getEventGames,
   getEventRecord,
@@ -7,7 +6,7 @@ import {
   markEventCancelled,
   updateEventCalendar,
   updateParticipantEmail,
-  updateParticipantSms,
+  type D1Database,
   type EventRecord,
   type ParticipantRecord,
 } from './db';
@@ -15,16 +14,11 @@ import {
   buildEmailEventInfo,
   buildEventCalendarDescription,
   buildEventIcs,
-  buildGoogleCalendarUrlForEvent,
-  buildSmsBody,
   formatEventLocation,
   getLocalizedGameNames,
 } from './event-content';
 import { sendCancellationEmail, sendInviteEmail } from './email';
-import { createGoogleCalendarEvent, deleteGoogleCalendarEvent } from './google-calendar';
-import { getNotificationTexts } from './notification-texts';
-import { sendSms } from './sms';
-import { formatEventDateShort, formatTimeInTimeZone } from './timezone';
+import { cancelCalcomBooking, createCalcomBooking } from './calcom';
 
 /** Runs at most `limit` promises in parallel. */
 async function runPool<T>(items: T[], limit: number, worker: (item: T) => Promise<void>): Promise<void> {
@@ -38,327 +32,257 @@ async function runPool<T>(items: T[], limit: number, worker: (item: T) => Promis
   await Promise.all(workers);
 }
 
-function isCancellationFromGoogle(event: EventRecord): boolean {
-  return event.calendarStatus === 'created' || event.calendarStatus === 'deleted';
+function getEventDurationMinutes(event: EventRecord): number {
+  const startsAt = Date.parse(event.startsAt);
+  const endsAt = Date.parse(event.endsAt);
+  if (!Number.isFinite(startsAt) || !Number.isFinite(endsAt) || endsAt <= startsAt) return 60;
+  return Math.max(1, Math.round((endsAt - startsAt) / 60_000));
 }
 
-/** Deletes / marks so nothing is sent to participants without contact. */
-function markParticipantSkipped(participant: ParticipantRecord): void {
-  updateParticipantEmail(participant.id, { status: 'skipped', provider: null, error: null });
-  updateParticipantSms(participant.id, { status: 'skipped', provider: null, error: null });
-}
-
-async function createCalendarForEvent(event: EventRecord, gameNames: string[], baseUrl: string): Promise<void> {
-  if (!getGoogleConfig()) {
-    updateEventCalendar(event.id, { calendarStatus: 'skipped', calendarError: null });
+async function createCalendarForEvent(
+  db: D1Database,
+  env: EnvSource,
+  event: EventRecord,
+  gameNames: string[],
+  baseUrl: string,
+): Promise<void> {
+  if (!getCalcomConfig(env)) {
+    await updateEventCalendar(db, event.id, { calendarStatus: 'skipped', calendarError: null });
     return;
   }
-  if (event.googleEventId) return;
+  if (event.calcomBookingUid) return;
 
-  const participants = getParticipantRecords(event.id).filter((participant) => participant.email);
-  const attendees = participants.map((participant) => ({
-    email: participant.email as string,
-    name: participant.name,
-  }));
-  const description = buildEventCalendarDescription(event, gameNames, baseUrl);
-  const location = formatEventLocation(event);
+  const participants = (await getParticipantRecords(db, event.id)).filter((participant) => participant.email);
+  const organizerEmail = event.organizerEmail?.trim() || null;
+  let attendeeName = event.organizerName;
+  let attendeeEmail: string | null = organizerEmail;
+  let attendeePhone: string | null = null;
+  let guests = participants.map((participant) => participant.email as string);
+
+  if (!attendeeEmail && participants.length > 0) {
+    const primary = participants[0];
+    attendeeName = primary.name;
+    attendeeEmail = primary.email;
+    attendeePhone = primary.phone;
+    guests = participants.slice(1).map((participant) => participant.email as string);
+  } else if (attendeeEmail) {
+    guests = guests.filter((email) => email.toLowerCase() !== attendeeEmail?.toLowerCase());
+  }
 
   try {
-    const result = await createGoogleCalendarEvent({
-      eventId: event.id,
-      title: event.title,
-      description,
-      location,
-      startsAt: event.startsAt,
-      endsAt: event.endsAt,
-      timeZone: event.timeZone,
-      attendees,
-      sendUpdates: event.sendInvites && attendees.length > 0,
-    });
-    updateEventCalendar(event.id, {
-      googleEventId: result.id,
-      googleCalendarId: result.calendarId,
-      googleHtmlLink: result.htmlLink,
+    const result = await createCalcomBooking(
+      {
+        eventId: event.id,
+        title: event.title,
+        description: buildEventCalendarDescription(event, gameNames, baseUrl),
+        startsAt: event.startsAt,
+        lengthInMinutes: getEventDurationMinutes(event),
+        timeZone: event.timeZone,
+        locale: event.locale,
+        location: formatEventLocation(event),
+        attendeeName,
+        attendeeEmail,
+        attendeePhone,
+        guests,
+      },
+      env,
+    );
+    await updateEventCalendar(db, event.id, {
+      calcomBookingUid: result.uid,
+      calcomBookingId: String(result.id),
+      calendarUrl: result.url,
       calendarStatus: 'created',
       calendarError: null,
     });
   } catch (error) {
-    updateEventCalendar(event.id, {
+    await updateEventCalendar(db, event.id, {
       calendarStatus: 'failed',
-      calendarError: error instanceof Error ? error.message.slice(0, 500) : 'Eroare Google Calendar',
+      calendarError: error instanceof Error ? error.message.slice(0, 500) : 'Eroare Cal.com',
     });
   }
 }
 
-/** Sends the invitation by email and SMS to a participant (uses the current states from the DB). */
+/** Sends the invitation email to a participant (uses the current states from the DB). */
 async function sendInviteToParticipant(
+  db: D1Database,
+  env: EnvSource,
   event: EventRecord,
   participant: ParticipantRecord,
   baseUrl: string,
-  options: { skipEmailIfSent?: boolean; skipSmsIfSent?: boolean } = {},
+  options: { skipEmailIfSent?: boolean } = {},
 ): Promise<void> {
-  const gameSlugs = getEventGames(event.id);
+  if (!participant.email) {
+    await updateParticipantEmail(db, participant.id, { status: 'skipped', provider: null, error: null });
+    return;
+  }
+
+  const alreadySent = options.skipEmailIfSent && participant.emailStatus === 'sent';
+  if (alreadySent) return;
+
+  const emailConfig = getEmailConfig(env);
+  if (!emailConfig) {
+    await updateParticipantEmail(db, participant.id, { status: 'skipped', provider: null, error: null });
+    return;
+  }
+
+  const gameSlugs = await getEventGames(db, event.id);
   const gameNames = getLocalizedGameNames(gameSlugs, event.locale);
-  const calendarCreated = event.calendarStatus === 'created';
-  const emailConfig = getEmailConfig();
-  const smsConfig = getSmsConfig();
+  const ics = buildEventIcs(event, gameNames, baseUrl, {
+    participants: [participant],
+    variant: 'invite',
+  });
+  const info = buildEmailEventInfo(event, gameSlugs, baseUrl);
+  const result = await sendInviteEmail({
+    to: participant.email,
+    participantName: participant.name,
+    event: info,
+    ics,
+    env,
+  });
 
-  const tasks: Promise<void>[] = [];
-
-  if (participant.email) {
-    const alreadySent = options.skipEmailIfSent && participant.emailStatus === 'sent';
-    if (!alreadySent) {
-      tasks.push(
-        (async () => {
-          if (emailConfig) {
-            const ics = buildEventIcs(event, gameNames, baseUrl, {
-              participants: [participant],
-              variant: 'invite',
-            });
-            const info = buildEmailEventInfo(event, gameSlugs, baseUrl);
-            const result = await sendInviteEmail({
-              to: participant.email as string,
-              participantName: participant.name,
-              event: info,
-              ics,
-            });
-            if (result.ok) {
-              updateParticipantEmail(participant.id, {
-                status: 'sent',
-                provider: 'resend',
-                error: null,
-              });
-            } else if (calendarCreated) {
-              // Google Calendar has already sent the invitation to the participant.
-              updateParticipantEmail(participant.id, {
-                status: 'sent',
-                provider: 'google-calendar',
-                error: null,
-              });
-            } else if (result.skipped) {
-              updateParticipantEmail(participant.id, { status: 'skipped', provider: null, error: null });
-            } else {
-              updateParticipantEmail(participant.id, {
-                status: 'failed',
-                provider: 'resend',
-                error: result.error?.slice(0, 400) ?? 'Trimiterea emailului a eșuat.',
-              });
-            }
-          } else if (calendarCreated) {
-            updateParticipantEmail(participant.id, {
-              status: 'sent',
-              provider: 'google-calendar',
-              error: null,
-            });
-          } else {
-            updateParticipantEmail(participant.id, { status: 'skipped', provider: null, error: null });
-          }
-        })(),
-      );
-    }
+  if (result.ok) {
+    await updateParticipantEmail(db, participant.id, { status: 'sent', provider: 'resend', error: null });
+  } else if (result.skipped) {
+    await updateParticipantEmail(db, participant.id, { status: 'skipped', provider: null, error: null });
   } else {
-    updateParticipantEmail(participant.id, { status: 'skipped', provider: null, error: null });
+    await updateParticipantEmail(db, participant.id, {
+      status: 'failed',
+      provider: 'resend',
+      error: result.error?.slice(0, 400) ?? 'Trimiterea emailului a eșuat.',
+    });
   }
-
-  if (participant.phone) {
-    const alreadySent = options.skipSmsIfSent && participant.smsStatus === 'sent';
-    if (!alreadySent) {
-      tasks.push(
-        (async () => {
-          if (!smsConfig) {
-            updateParticipantSms(participant.id, { status: 'skipped', provider: null, error: null });
-            return;
-          }
-          const result = await sendSms({
-            to: participant.phone as string,
-            body: buildSmsBody(event),
-          });
-          if (result.ok) {
-            updateParticipantSms(participant.id, { status: 'sent', provider: 'twilio', error: null });
-          } else if (result.skipped) {
-            updateParticipantSms(participant.id, { status: 'skipped', provider: null, error: null });
-          } else {
-            updateParticipantSms(participant.id, {
-              status: 'failed',
-              provider: 'twilio',
-              error: result.error?.slice(0, 400) ?? 'Trimiterea SMS-ului a eșuat.',
-            });
-          }
-        })(),
-      );
-    }
-  } else {
-    updateParticipantSms(participant.id, { status: 'skipped', provider: null, error: null });
-  }
-
-  await Promise.all(tasks);
 }
 
-/** Sends the full notifications for a new event: creates the event in Google Calendar and sends email + SMS. */
-export async function runEventNotifications(eventId: string, baseUrl: string): Promise<void> {
-  const event = getEventRecord(eventId);
+/** Sends the full notifications for a new event: creates the Cal.com booking and sends emails. */
+export async function runEventNotifications(
+  db: D1Database,
+  env: EnvSource,
+  eventId: string,
+  baseUrl: string,
+): Promise<void> {
+  const event = await getEventRecord(db, eventId);
   if (!event) return;
-  const participants = getParticipantRecords(eventId);
+  const participants = await getParticipantRecords(db, eventId);
 
   if (!event.sendInvites) {
-    participants.forEach(markParticipantSkipped);
+    await Promise.all(
+      participants.map((participant) =>
+        updateParticipantEmail(db, participant.id, { status: 'skipped', provider: null, error: null }),
+      ),
+    );
     if (event.calendarStatus !== 'created') {
-      updateEventCalendar(eventId, { calendarStatus: 'skipped', calendarError: null });
+      await updateEventCalendar(db, eventId, { calendarStatus: 'skipped', calendarError: null });
     }
     return;
   }
 
-  const gameNames = getLocalizedGameNames(getEventGames(eventId), event.locale);
-  await createCalendarForEvent(event, gameNames, baseUrl);
+  const gameNames = getLocalizedGameNames(await getEventGames(db, eventId), event.locale);
+  await createCalendarForEvent(db, env, event, gameNames, baseUrl);
 
-  const updated = getEventRecord(eventId);
+  const updated = await getEventRecord(db, eventId);
   if (!updated) return;
-  const freshParticipants = getParticipantRecords(eventId);
+  const freshParticipants = await getParticipantRecords(db, eventId);
   await runPool(freshParticipants, 5, (participant) =>
-    sendInviteToParticipant(updated, participant, baseUrl),
+    sendInviteToParticipant(db, env, updated, participant, baseUrl),
   );
 }
 
-/** Retries only the channels that were not sent successfully (and the calendar creation if it failed). */
-export async function retryEventNotifications(eventId: string, baseUrl: string): Promise<void> {
-  let event = getEventRecord(eventId);
+/** Retries only the channels that were not sent successfully (and the Cal.com booking if it failed). */
+export async function retryEventNotifications(
+  db: D1Database,
+  env: EnvSource,
+  eventId: string,
+  baseUrl: string,
+): Promise<void> {
+  let event = await getEventRecord(db, eventId);
   if (!event || !event.sendInvites || event.status === 'cancelled') return;
 
-  if (event.calendarStatus === 'failed' || (event.calendarStatus === 'skipped' && getGoogleConfig())) {
-    const gameNames = getLocalizedGameNames(getEventGames(eventId), event.locale);
-    await createCalendarForEvent(event, gameNames, baseUrl);
-    event = getEventRecord(eventId);
+  if (event.calendarStatus === 'failed' || (event.calendarStatus === 'skipped' && getCalcomConfig(env))) {
+    const gameNames = getLocalizedGameNames(await getEventGames(db, eventId), event.locale);
+    await createCalendarForEvent(db, env, event, gameNames, baseUrl);
+    event = await getEventRecord(db, eventId);
     if (!event) return;
   }
 
-  const participants = getParticipantRecords(eventId);
+  const participants = await getParticipantRecords(db, eventId);
   await runPool(participants, 5, (participant) =>
-    sendInviteToParticipant(event as EventRecord, participant, baseUrl, {
+    sendInviteToParticipant(db, env, event as EventRecord, participant, baseUrl, {
       skipEmailIfSent: true,
-      skipSmsIfSent: true,
     }),
   );
 }
 
 /**
- * Cancels the event: marks it as cancelled, deletes it from Google Calendar (Google sends
- * the cancellation notifications) and sends cancellation emails/SMSes via Resend/Twilio.
+ * Cancels the event: marks it as cancelled, cancels the Cal.com booking and sends
+ * cancellation emails via Resend.
  */
-export async function cancelEventNotifications(eventId: string, baseUrl: string): Promise<void> {
-  const existing = getEventRecord(eventId);
+export async function cancelEventNotifications(
+  db: D1Database,
+  env: EnvSource,
+  eventId: string,
+  baseUrl: string,
+): Promise<void> {
+  const existing = await getEventRecord(db, eventId);
   if (!existing) return;
   const alreadyCancelled = existing.status === 'cancelled';
-  if (!alreadyCancelled) markEventCancelled(eventId);
+  if (!alreadyCancelled) await markEventCancelled(db, eventId);
 
-  let googleDeleted = false;
-  if (existing.googleEventId && getGoogleConfig()) {
+  if (existing.calcomBookingUid && getCalcomConfig(env)) {
     try {
-      await deleteGoogleCalendarEvent(existing.googleEventId, existing.googleCalendarId);
-      updateEventCalendar(eventId, { calendarStatus: 'deleted', calendarError: null });
-      googleDeleted = true;
+      await cancelCalcomBooking(existing.calcomBookingUid, `Event cancelled: ${existing.title}`, env);
+      await updateEventCalendar(db, eventId, { calendarStatus: 'deleted', calendarError: null });
     } catch (error) {
-      updateEventCalendar(eventId, {
+      await updateEventCalendar(db, eventId, {
         calendarStatus: 'failed',
-        calendarError: error instanceof Error ? error.message.slice(0, 500) : 'Eroare Google Calendar',
+        calendarError: error instanceof Error ? error.message.slice(0, 500) : 'Eroare Cal.com',
       });
     }
   } else if (existing.calendarStatus === 'created') {
-    // The event had been created in Google, but the integration is no longer configured.
-    updateEventCalendar(eventId, {
+    // The booking exists in Cal.com, but the integration is no longer configured.
+    await updateEventCalendar(db, eventId, {
       calendarStatus: 'failed',
-      calendarError: 'Google Calendar nu este configurat pentru ștergere.',
+      calendarError: 'Cal.com nu este configurat pentru anulare.',
     });
   }
 
-  const event = getEventRecord(eventId);
+  const event = await getEventRecord(db, eventId);
   if (!event) return;
-  const participants = getParticipantRecords(eventId);
-  const emailConfig = getEmailConfig();
-  const smsConfig = getSmsConfig();
-  const googleCancelSent = googleDeleted || isCancellationFromGoogle(existing);
+  const participants = await getParticipantRecords(db, eventId);
+  const emailConfig = getEmailConfig(env);
+  const gameSlugs = await getEventGames(db, event.id);
+  const gameNames = getLocalizedGameNames(gameSlugs, event.locale);
 
   await runPool(participants, 5, async (participant) => {
-    const cleanPhone = participant.phone;
-
-    await Promise.all([
-      (async () => {
-        if (!participant.email) {
-          updateParticipantEmail(participant.id, { status: 'skipped', provider: null, error: null });
-          return;
-        }
-        if (emailConfig) {
-          const gameSlugs = getEventGames(event.id);
-          const gameNames = getLocalizedGameNames(gameSlugs, event.locale);
-          const info = buildEmailEventInfo(event, gameSlugs, baseUrl);
-          const ics = buildEventIcs(event, gameNames, baseUrl, {
-            participants: [participant],
-            variant: 'cancel',
-          });
-          const result = await sendCancellationEmail({
-            to: participant.email,
-            participantName: participant.name,
-            event: info,
-            ics,
-          });
-          if (result.ok) {
-            updateParticipantEmail(participant.id, { status: 'sent', provider: 'resend', error: null });
-          } else if (googleCancelSent) {
-            updateParticipantEmail(participant.id, {
-              status: 'sent',
-              provider: 'google-calendar',
-              error: null,
-            });
-          } else if (result.skipped) {
-            updateParticipantEmail(participant.id, { status: 'skipped', provider: null, error: null });
-          } else {
-            updateParticipantEmail(participant.id, {
-              status: 'failed',
-              provider: 'resend',
-              error: result.error?.slice(0, 400) ?? 'Trimiterea emailului de anulare a eșuat.',
-            });
-          }
-        } else if (googleCancelSent) {
-          updateParticipantEmail(participant.id, {
-            status: 'sent',
-            provider: 'google-calendar',
-            error: null,
-          });
-        } else {
-          updateParticipantEmail(participant.id, { status: 'skipped', provider: null, error: null });
-        }
-      })(),
-      (async () => {
-        if (!cleanPhone) {
-          updateParticipantSms(participant.id, { status: 'skipped', provider: null, error: null });
-          return;
-        }
-        if (!smsConfig) {
-          updateParticipantSms(participant.id, { status: 'skipped', provider: null, error: null });
-          return;
-        }
-        const date = formatEventDateShort(event.startsAt, event.timeZone, event.locale);
-        const endTime = formatTimeInTimeZone(event.endsAt, event.timeZone, event.locale);
-        const body = formatTemplate(getNotificationTexts(event.locale).smsCancel, {
-          title: event.title,
-          when: `${date}–${endTime}`,
-          where: event.locationName,
-        });
-        const result = await sendSms({ to: cleanPhone, body });
-        if (result.ok) {
-          updateParticipantSms(participant.id, { status: 'sent', provider: 'twilio', error: null });
-        } else if (result.skipped) {
-          updateParticipantSms(participant.id, { status: 'skipped', provider: null, error: null });
-        } else {
-          updateParticipantSms(participant.id, {
-            status: 'failed',
-            provider: 'twilio',
-            error: result.error?.slice(0, 400) ?? 'Trimiterea SMS-ului de anulare a eșuat.',
-          });
-        }
-      })(),
-    ]);
+    if (!participant.email) {
+      await updateParticipantEmail(db, participant.id, { status: 'skipped', provider: null, error: null });
+      return;
+    }
+    if (!emailConfig) {
+      await updateParticipantEmail(db, participant.id, { status: 'skipped', provider: null, error: null });
+      return;
+    }
+    const info = buildEmailEventInfo(event, gameSlugs, baseUrl);
+    const ics = buildEventIcs(event, gameNames, baseUrl, {
+      participants: [participant],
+      variant: 'cancel',
+    });
+    const result = await sendCancellationEmail({
+      to: participant.email,
+      participantName: participant.name,
+      event: info,
+      ics,
+      env,
+    });
+    if (result.ok) {
+      await updateParticipantEmail(db, participant.id, { status: 'sent', provider: 'resend', error: null });
+    } else if (result.skipped) {
+      await updateParticipantEmail(db, participant.id, { status: 'skipped', provider: null, error: null });
+    } else {
+      await updateParticipantEmail(db, participant.id, {
+        status: 'failed',
+        provider: 'resend',
+        error: result.error?.slice(0, 400) ?? 'Trimiterea emailului de anulare a eșuat.',
+      });
+    }
   });
 }
-
-// A useful re-export for tests that want to verify the calendar URL of an event.
-export { buildGoogleCalendarUrlForEvent };

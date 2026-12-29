@@ -76,7 +76,7 @@ test.describe('Evenimente: creare, notificări, listare publică și anulare', (
 
     // Without configured integrations, all channels are "Unconfigured".
     await expect(page.getByText('Neconfigurat').first()).toBeVisible();
-    await expect(page.getByText('Netrimis către calendar')).toBeVisible();
+    await expect(page.getByText('Neconfigurat în Cal.com')).toBeVisible();
     await expect(page.getByText('0 trimise').first()).toBeVisible();
 
     // Valid .ics link
