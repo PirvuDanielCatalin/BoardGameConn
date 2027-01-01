@@ -8,7 +8,7 @@ export const ro = {
   'common.tagline': 'Colecția ta de jocuri, serile tale cu prietenii.',
   'meta.title': 'BoardGameConn — Jocuri bune. Seri și mai bune.',
   'meta.description':
-    'Reguli clare în română și engleză pentru 396 jocuri, colecție personală și evenimente cu programări Cal.com, email și mesaje WhatsApp.',
+    'Reguli clare în română și engleză pentru 406 jocuri, colecție personală și evenimente cu programări Cal.com, email și mesaje WhatsApp.',
   'common.loading': 'Se încarcă…',
   'common.retry': 'Reîncearcă',
   'common.cancel': 'Anulează',
@@ -90,7 +90,7 @@ export const ro = {
     'Descoperă reguli clare în română și engleză, ține-ți colecția și wishlistul la un loc și cheamă prietenii cu Cal.com, email și linkuri gratuite de WhatsApp.',
   'home.ctaGames': 'Explorează jocurile',
   'home.ctaPlan': 'Organizează o seară',
-  'home.heroBadgeGames': '396 jocuri explicate',
+  'home.heroBadgeGames': '406 jocuri explicate',
   'home.heroBadgeLanguages': 'Română + English',
   'home.heroBadgeInstall': 'Instalabilă ca aplicație',
   'home.statGames': 'jocuri cu reguli pas cu pas',
@@ -114,7 +114,7 @@ export const ro = {
   'home.featuredTitle': 'Jocuri pentru orice seară',
   'home.featuredSubtitle':
     'De la UNO și Activity până la Wingspan, Wyrmspan sau Ticket to Ride — fiecare cu reguli clare și un clip video care arată cum se joacă.',
-  'home.allGames': 'Vezi toate cele 396 jocuri',
+  'home.allGames': 'Vezi toate cele 406 jocuri',
   'home.eventEyebrow': 'Seri organizate',
   'home.eventTitle': 'Un eveniment, toate invitațiile',
   'home.eventText':
@@ -150,7 +150,7 @@ export const ro = {
   'games.eyebrow': 'Catalog',
   'games.title': 'Jocurile din catalog',
   'games.subtitle':
-    '396 jocuri explicate pas cu pas, cu reguli pe înțelesul tuturor, sfaturi de la masă și clipuri video verificate.',
+    '406 jocuri explicate pas cu pas, cu reguli pe înțelesul tuturor, sfaturi de la masă și clipuri video verificate.',
   'games.searchLabel': 'Caută un joc',
   'games.searchPlaceholder': 'Caută după nume, categorie sau mecanică…',
   'games.clearSearch': 'Șterge căutarea',

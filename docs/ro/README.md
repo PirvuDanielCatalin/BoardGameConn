@@ -5,7 +5,7 @@
 Aplicație web instalabilă (PWA) + aplicații native Android și iOS (Capacitor) pentru colecția ta de jocuri de societate, serile de joc și invitațiile pentru participanți.
 
 - **RO / EN** integral: interfață, reguli și conținutul jocurilor, formulare, emailuri, mesaje WhatsApp, fișiere `.ics`, plus comutare instant fără schimbarea URL-ului.
-- **396 de jocuri** din catalog, fiecare cu pagină proprie: reguli, date rapide, sfaturi, videoclip YouTube și jocuri similare. Include familia **Dixit**, familiile extinse **UNO**, **Alias**, **Catan**, **Ark Nova**, **Canvas**, **Hanabi**, **Potion Explosion**, **BANG!**, **Cascadia**, **Munchkin**, **Everdell**, **Sushi Go**, **The Crew**, **Sequence**, **Ligretto** toate produsele **escape room / detectiv** Dosarul Detectivului și Mystery Case Box, plus **16 versiuni Duel / dedicate pentru 2 jucători** (7 Wonders Duel, Azul Duel, Splendor Duel, Codenames: Duet, Everdell Duo, Carcassonne: The Castle, Carcassonne für 2, Saboteur: The Duel, Ligretto 2, Exploding Kittens și BANG!).
+- **406 de jocuri** din catalog, fiecare cu pagină proprie: reguli, date rapide, sfaturi, videoclip YouTube și jocuri similare. Include familia **Dixit**, familiile extinse **UNO**, **Alias**, **Catan**, **Istanbul** (cu Mocha & Baksheesh, Letters & Seals și Caravan Leader), **Ark Nova**, **Canvas**, **Hanabi**, **Potion Explosion**, **BANG!**, **Cascadia**, **Munchkin**, **Everdell**, **Sushi Go**, **The Crew**, **Sequence**, **Ligretto**, edițiile **Carcassonne Big Box** și **Catan Big Box**, plus **Ti-e scris în frunte**, **Jumanji**, **Monopoly Builder**, toate produsele **escape room / detectiv** Dosarul Detectivului și Mystery Case Box și **16 versiuni Duel / dedicate pentru 2 jucători** (7 Wonders Duel, Azul Duel, Splendor Duel, Codenames: Duet, Everdell Duo, Carcassonne: The Castle, Carcassonne für 2, Saboteur: The Duel, Ligretto 2, Exploding Kittens și BANG!).
 - **Colecție personală + wishlist**, cu salvare în Clerk sau local în modul demo.
 - **Profil public** la `/profil/<username>` (și `/@<username>`): oricine poate vedea numele, fotografia, colecția și lista de dorințe ale unui utilizator Clerk, fără date de contact.
 - **Evenimente** cu participanți (email/telefon), jocuri alese, loc, fus orar, vizibilitate publică sau privată.
@@ -18,7 +18,7 @@ Aplicație web instalabilă (PWA) + aplicații native Android și iOS (Capacitor
 
 ## Catalogul de jocuri
 
-Catalogul conține **396 de jocuri** (287 de jocuri de bază/autonome și 109 extensii marcate ca atare), cu reguli și conținut editorial complet în română și engleză. Fiecare pagină are un clip YouTube (încărcat doar după click, prin `youtube-nocookie.com`) și butoane pentru colecție / wishlist.
+Catalogul conține **406 de jocuri** (291 de jocuri de bază/autonome și 115 extensii marcate ca atare), cu reguli și conținut editorial complet în română și engleză. Fiecare pagină are un clip YouTube (încărcat doar după click, prin `youtube-nocookie.com`) și butoane pentru colecție / wishlist.
 
 Familia **Dixit** este completă: **Dixit** și **Dixit Odyssey** ca jocuri de bază, plus toate cele nouă extensii oficiale — **Quest** (fosta Dixit 2), **Journey** (fosta Dixit 3), **Origins** (fosta Dixit 4), **Daydreams** (fosta Dixit 5), **Memories** (fosta Dixit 6), **Revelations** (fosta Dixit 7), **Harmonies** (fosta Dixit 8), **Anniversary** (fosta Dixit 9) și **Mirrors** (fosta Dixit 10). Fiecare extensie are 84 de cărți și necesită orice joc de bază Dixit.
 
@@ -683,10 +683,10 @@ npm run test:unit     # Vitest — 9 fișiere, 83 teste (logică jocuri, colecț
 npm run test:playwright  # Playwright — export static + wrangler pages dev, D1 local izolat, mod demo
 ```
 
-- Testele unitare acoperă izolarea metadatelor Clerk (`unsafeMetadata.boardGameConn`), profilul public (inclusiv ascunderea datelor private), catalogul complet de 396 de jocuri, aliasurile Dixit, conținutul EN pentru toate cele 396 de jocuri, documentele legale RO/EN, notificările (Cal.com/WhatsApp/email), ICS, validarea și i18n.
+- Testele unitare acoperă izolarea metadatelor Clerk (`unsafeMetadata.boardGameConn`), profilul public (inclusiv ascunderea datelor private), catalogul complet de 406 de jocuri, aliasurile Dixit, conținutul EN pentru toate cele 406 de jocuri, documentele legale RO/EN, notificările (Cal.com/WhatsApp/email), ICS, validarea și i18n.
 - Testele E2E pornesc automat `scripts/start-test-server.mjs`: construiește exportul static, aplică migrațiile D1 locale într-o stare izolată (`/tmp/opencode/boardgameconn-e2e-state`, resetată la fiecare rulare), servește `out/` cu `wrangler pages dev` (cu bindingul `APP_URL` trecut prin `--binding`) și dezactivează integrările externe prin mediu sanitizat + `CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV=false` (mod demo). Rulează cu un singur worker.
 - Pentru Playwright ai nevoie de Chromium: `npx playwright install chromium` sau setează `PLAYWRIGHT_CHROMIUM_EXECUTABLE` către un binar existent (pe această mașină: `/home/daniel/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome`).
-- Acoperire E2E: catalog + căutare/filtre + catalogul complet de 396 de jocuri (inclusiv familia Dixit) + colecție/wishlist persistentă; creare eveniment → detaliu → retrimitere → listare publică/„Evenimentele mele” → anulare → eveniment privat; validare RO/EN; comutare RO↔EN fără schimbare URL + cookie; manifest/iconițe/meta iOS/service worker/offline; viewport mobil iPhone 390×844 fără overflow, inputuri ≥16px, card instalare iOS.
+- Acoperire E2E: catalog + căutare/filtre + catalogul complet de 406 de jocuri (inclusiv familia Dixit) + colecție/wishlist persistentă; creare eveniment → detaliu → retrimitere → listare publică/„Evenimentele mele” → anulare → eveniment privat; validare RO/EN; comutare RO↔EN fără schimbare URL + cookie; manifest/iconițe/meta iOS/service worker/offline; viewport mobil iPhone 390×844 fără overflow, inputuri ≥16px, card instalare iOS.
 
 ---
 

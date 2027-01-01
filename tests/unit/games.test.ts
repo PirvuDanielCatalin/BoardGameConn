@@ -418,12 +418,22 @@ const REQUESTED_GAMES: Record<string, string> = {
   'exploding-kittens-2-player': 'exploding-kittens-2-player',
   'exploding-kittens-duels': 'exploding-kittens-duels',
   'bang-duel-renegades': 'bang-duel-renegades',
+  istanbul: 'istanbul',
+  'istanbul-mocha-baksheesh': 'istanbul-mocha-baksheesh',
+  'istanbul-letters-seals': 'istanbul-letters-seals',
+  'istanbul-caravan-leader': 'istanbul-caravan-leader',
+  'istanbul-big-box': 'istanbul-big-box',
+  'carcassonne-big-box': 'carcassonne-big-box',
+  'catan-big-box': 'catan-big-box',
+  'ti-e-scris-in-frunte': 'ti-e-scris-in-frunte',
+  jumanji: 'jumanji',
+  'monopoly-builder': 'monopoly-builder',
 };
 
 describe('catalogul de jocuri', () => {
-  it('conține exact cele 396 de jocuri cerute', () => {
-    expect(GAMES).toHaveLength(396);
-    expect(new Set(GAME_SLUGS).size).toBe(396);
+  it('conține exact cele 406 de jocuri cerute', () => {
+    expect(GAMES).toHaveLength(406);
+    expect(new Set(GAME_SLUGS).size).toBe(406);
     expect(GAME_SLUGS).toEqual(Object.values(REQUESTED_GAMES));
   });
 
@@ -451,6 +461,10 @@ describe('catalogul de jocuri', () => {
     expect(resolveGameSlug('Dixit 2')).toBe('dixit-quest');
     expect(resolveGameSlug('Dixit 3')).toBe('dixit-journey');
     expect(resolveGameSlug('Dixit 10')).toBe('dixit-mirrors');
+    expect(resolveGameSlug('Istambul')).toBe('istanbul');
+    expect(resolveGameSlug('Carcassone Big Box')).toBe('carcassonne-big-box');
+    expect(resolveGameSlug('Ti-e scris in frunte')).toBe('ti-e-scris-in-frunte');
+    expect(resolveGameSlug('Monopoly Builder')).toBe('monopoly-builder');
     expect(resolveGameSlug('nu-exista')).toBeNull();
     expect(getGameBySlug('nu-exista')).toBeUndefined();
     expect(isValidGameSlug('uno')).toBe(true);
@@ -498,7 +512,7 @@ describe('catalogul de jocuri', () => {
     expect(getGame('saboteur-2').note).toMatch(/Saboteur/);
   });
 
-  it('are traduceri în engleză complete pentru toate cele 396 de jocuri', () => {
+  it('are traduceri în engleză complete pentru toate cele 406 de jocuri', () => {
     expect(Object.keys(GAME_CONTENT_EN).sort()).toEqual([...GAME_SLUGS].sort());
     for (const game of GAMES) {
       const override = GAME_CONTENT_EN[game.slug];
@@ -564,7 +578,7 @@ describe('catalogul de jocuri', () => {
 
   it('caută jocuri după nume, aliasuri și conținut, fără să țină cont de majuscule', () => {
     const enGames = getLocalizedGames('en');
-    expect(searchGames(enGames, '')).toHaveLength(396);
+    expect(searchGames(enGames, '')).toHaveLength(406);
     expect(searchGames(enGames, 'AZUL').map((game) => game.slug)).toContain('azul');
     expect(searchGames(GAMES, 'șeptică').map((game) => game.slug)).toContain('carti-de-joc');
     expect(searchGames(GAMES, 'wirmspan').map((game) => game.slug)).toEqual(['wirmspan']);
@@ -590,6 +604,13 @@ describe('catalogul de jocuri', () => {
     const dixitRelated = getRelatedGames(getGame('dixit'), 2);
     expect(dixitRelated.map((game) => game.slug)).toContain('dixit-odyssey');
     expect(dixitRelated.map((game) => game.slug)).not.toContain('dixit');
+
+    const istanbulRelated = getRelatedGames(getGame('istanbul'), 3);
+    expect(istanbulRelated.map((game) => game.slug)).toContain('istanbul-mocha-baksheesh');
+    expect(istanbulRelated.map((game) => game.slug)).not.toContain('istanbul');
+
+    const monopolyRelated = getRelatedGames(getGame('monopoly'), 3);
+    expect(monopolyRelated.map((game) => game.slug)).toContain('monopoly-builder');
   });
 
   it('expune video-uri YouTube cunoscute pentru toate jocurile', () => {

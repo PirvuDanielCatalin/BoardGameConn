@@ -5,7 +5,7 @@
 Installable web app (PWA) + native Android and iOS apps (Capacitor) for your board-game collection, game nights and participant invitations.
 
 - **Full RO / EN support**: interface, game rules and content, forms, emails, WhatsApp messages, `.ics` files, plus an instant language switch without changing the URL.
-- **396 games** in the catalog, each with its own page: rules, quick facts, tips, YouTube video and related games. Includes the **Dixit** family, the expanded **UNO**, **Alias**, **Catan**, **Ark Nova**, **Canvas**, **Hanabi**, **Potion Explosion**, **BANG!**, **Cascadia**, **Munchkin**, **Everdell**, **Sushi Go**, **The Crew**, **Sequence** and **Ligretto** families, all **escape-room / detective** products from Dosarul Detectivului and Mystery Case Box, plus **16 Duel / dedicated two-player editions** (7 Wonders Duel, Azul Duel, Splendor Duel, Codenames: Duet, Everdell Duo, Carcassonne: The Castle, Carcassonne für 2, Saboteur: The Duel, Ligretto 2, Exploding Kittens and BANG!).
+- **406 games** in the catalog, each with its own page: rules, quick facts, tips, YouTube video and related games. Includes the **Dixit** family, the expanded **UNO**, **Alias**, **Catan**, **Istanbul** (with Mocha & Baksheesh, Letters & Seals and Caravan Leader), **Ark Nova**, **Canvas**, **Hanabi**, **Potion Explosion**, **BANG!**, **Cascadia**, **Munchkin**, **Everdell**, **Sushi Go**, **The Crew**, **Sequence** and **Ligretto** families, the **Carcassonne Big Box** and **Catan Big Box** editions, plus **Ti-e scris în frunte**, **Jumanji**, **Monopoly Builder**, all **escape-room / detective** products from Dosarul Detectivului and Mystery Case Box and **16 Duel / dedicated two-player editions** (7 Wonders Duel, Azul Duel, Splendor Duel, Codenames: Duet, Everdell Duo, Carcassonne: The Castle, Carcassonne für 2, Saboteur: The Duel, Ligretto 2, Exploding Kittens and BANG!).
 - **Personal collection + wishlist**, saved in Clerk or locally in demo mode.
 - **Public profile** at `/profil/<username>` (and `/@<username>`): anyone can see a Clerk user’s name, photo, collection and wishlist, with no contact details.
 - **Events** with participants (email/phone), chosen games, venue, time zone, public or private visibility.
@@ -18,7 +18,7 @@ Installable web app (PWA) + native Android and iOS apps (Capacitor) for your boa
 
 ## Game catalog
 
-The catalog contains **396 games** (287 base/standalone games and 109 expansions marked as such), with complete editorial content and rules in Romanian and English. Every page has a YouTube video (loaded only after click, via `youtube-nocookie.com`) and collection / wishlist buttons.
+The catalog contains **406 games** (291 base/standalone games and 115 expansions marked as such), with complete editorial content and rules in Romanian and English. Every page has a YouTube video (loaded only after click, via `youtube-nocookie.com`) and collection / wishlist buttons.
 
 The **Dixit** family is complete: **Dixit** and **Dixit Odyssey** as base games, plus all nine official expansions — **Quest** (formerly Dixit 2), **Journey** (formerly Dixit 3), **Origins** (formerly Dixit 4), **Daydreams** (formerly Dixit 5), **Memories** (formerly Dixit 6), **Revelations** (formerly Dixit 7), **Harmonies** (formerly Dixit 8), **Anniversary** (formerly Dixit 9) and **Mirrors** (formerly Dixit 10). Each expansion has 84 cards and requires any Dixit base game.
 
@@ -679,10 +679,10 @@ npm run test:unit       # Vitest — 9 files, 83 tests (game logic, collections/
 npm run test:playwright # Playwright — static export + wrangler pages dev, isolated local D1, demo mode
 ```
 
-- Unit tests cover Clerk metadata isolation (`unsafeMetadata.boardGameConn`), the public profile (including hiding private data), the full 396-game catalog, Dixit aliases, English content for all 396 games, RO/EN legal documents, notifications (Cal.com/WhatsApp/email), ICS, validation and i18n.
+- Unit tests cover Clerk metadata isolation (`unsafeMetadata.boardGameConn`), the public profile (including hiding private data), the full 406-game catalog, Dixit aliases, English content for all 406 games, RO/EN legal documents, notifications (Cal.com/WhatsApp/email), ICS, validation and i18n.
 - E2E tests automatically start `scripts/start-test-server.mjs`: it builds the static export, applies the local D1 migrations into an isolated state (`/tmp/opencode/boardgameconn-e2e-state`, reset on every run), serves `out/` with `wrangler pages dev` (binding `APP_URL` via `--binding`) and disables external integrations through a sanitized environment + `CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV=false` (demo mode). Runs with a single worker.
 - Playwright needs Chromium: `npx playwright install chromium` or set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to an existing binary (on this machine: `/home/daniel/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome`).
-- E2E coverage: catalog + search/filters + full 396-game catalog (including the Dixit family) + persistent collection/wishlist; create event → detail → resend → public/“My events” listing → cancel → private event; RO/EN validation; RO↔EN switch without URL change + cookie; manifest/icons/iOS meta/service worker/offline; mobile viewport iPhone 390×844 without overflow, inputs ≥16px, iOS install card.
+- E2E coverage: catalog + search/filters + full 406-game catalog (including the Dixit family) + persistent collection/wishlist; create event → detail → resend → public/“My events” listing → cancel → private event; RO/EN validation; RO↔EN switch without URL change + cookie; manifest/icons/iOS meta/service worker/offline; mobile viewport iPhone 390×844 without overflow, inputs ≥16px, iOS install card.
 
 ---
 

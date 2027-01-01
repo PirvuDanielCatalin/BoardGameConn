@@ -14,7 +14,7 @@ BoardGameConn is the installable web app (PWA) and the native Android/iOS apps (
 
 ## 2. Objectives
 
-- **O1:** Complete, verifiable catalogue with 396 real games (287 base/standalone + 109 expansions/editions), each with its own RO/EN page.
+- **O1:** Complete, verifiable catalogue with 406 real games (291 base/standalone + 115 expansions/editions), each with its own RO/EN page.
 - **O2:** Collection and wishlist management in a Clerk account or locally (demo).
 - **O3:** Event planning with participants, games, venue, time zone and public/private visibility.
 - **O4:** Notifications via email (Resend), Cal.com booking and WhatsApp click-to-chat (no API costs).
@@ -44,14 +44,15 @@ BoardGameConn is the installable web app (PWA) and the native Android/iOS apps (
 
 ### 5.1 Game catalogue (CAT)
 
-- **CAT-1:** The catalogue contains 396 unique games with stable slugs; `GAME_SLUGS` preserves seed order.
+- **CAT-1:** The catalogue contains 406 unique games with stable slugs; `GAME_SLUGS` preserves seed order.
 - **CAT-2:** Each game has: name, aliases, short/long description, min/max players, duration, age, complexity (1–5), categories, components, setup, gameplay, scoring, tips, common mistakes, variants, rules and a valid YouTube video (11 characters).
 - **CAT-3:** Content is complete in RO and EN; EN translations cannot be simple duplicates of RO.
-- **CAT-4:** There are 287 base/standalone games and 109 expansions/editions marked accordingly; expansions display the required base game.
+- **CAT-4:** There are 291 base/standalone games and 115 expansions/editions marked accordingly; expansions display the required base game.
 - **CAT-5:** Search works on names, aliases and diacritics; filters allow duration, complexity, player count, category and “only in my collection”.
 - **CAT-6:** The game page shows similar games (same family / categories), and `gameFamily()` groups existing families correctly.
 - **CAT-7:** The Duel / 2-player family includes the 16 added entries: 7 Wonders Duel (+ Pantheon, Agora), Azul Duel, Splendor Duel (+ Counterfeiters), Codenames: Duet, Everdell Duo, Carcassonne: The Castle (+ Falcon), Carcassonne für 2, Saboteur: The Duel, Ligretto 2, Exploding Kittens 2-Player Edition, Exploding Kittens: Duels, BANG! The Duel: Renegades.
 - **CAT-8:** Games or expansions are not invented; verified YouTube IDs are kept and duplicate entries are avoided.
+- **CAT-9:** The Istanbul family includes the base game, Mocha & Baksheesh, Letters & Seals, Caravan Leader and Big Box; the catalogue also includes Carcassonne Big Box, Catan Big Box, Ti-e scris în frunte, Jumanji and Monopoly Builder.
 
 ### 5.2 Collection and wishlist (COL)
 
@@ -122,7 +123,7 @@ BoardGameConn is the installable web app (PWA) and the native Android/iOS apps (
 2. `npm run test:unit` passes completely.
 3. `npm run build` completes successfully.
 4. `npm run test:playwright` passes completely (with Chromium available).
-5. The catalogue has exactly 396 games, with valid order and slugs.
+5. The catalogue has exactly 406 games, with valid order and slugs.
 6. Legal pages are accessible from the footer in both languages.
 7. There are no references to external projects/apps, Google Calendar API, Twilio or automated SMS.
 8. In demo mode the app works without keys; with keys, real flows can be verified in `/api/health` and the UI.

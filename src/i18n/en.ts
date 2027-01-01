@@ -7,7 +7,7 @@ export const en = {
   'common.tagline': 'Your board game shelf, your nights with friends.',
   'meta.title': 'BoardGameConn — Great games. Even better nights.',
   'meta.description':
-    'Clear rules in Romanian and English for 396 games, a personal collection and events with Cal.com bookings, email and WhatsApp messages.',
+    'Clear rules in Romanian and English for 406 games, a personal collection and events with Cal.com bookings, email and WhatsApp messages.',
   'common.loading': 'Loading…',
   'common.retry': 'Try again',
   'common.cancel': 'Cancel',
@@ -89,7 +89,7 @@ export const en = {
     'Discover clear rules in Romanian and English, keep your collection and wishlist together, and invite your friends with Cal.com, email and free WhatsApp links.',
   'home.ctaGames': 'Browse the games',
   'home.ctaPlan': 'Plan a game night',
-  'home.heroBadgeGames': '396 games explained',
+  'home.heroBadgeGames': '406 games explained',
   'home.heroBadgeLanguages': 'Română + English',
   'home.heroBadgeInstall': 'Installable as an app',
   'home.statGames': 'games with step-by-step rules',
@@ -113,7 +113,7 @@ export const en = {
   'home.featuredTitle': 'Games for every kind of night',
   'home.featuredSubtitle':
     'From UNO and Activity to Wingspan, Wyrmspan or Ticket to Ride — each with clear rules and a video showing how to play.',
-  'home.allGames': 'See all 396 games',
+  'home.allGames': 'See all 406 games',
   'home.eventEyebrow': 'Organised nights',
   'home.eventTitle': 'One event, every invitation handled',
   'home.eventText':
@@ -149,7 +149,7 @@ export const en = {
   'games.eyebrow': 'Catalogue',
   'games.title': 'The game catalogue',
   'games.subtitle':
-    '396 games explained step by step, with rules anyone can follow, tips from the table and verified video clips.',
+    '406 games explained step by step, with rules anyone can follow, tips from the table and verified video clips.',
   'games.searchLabel': 'Search games',
   'games.searchPlaceholder': 'Search by name, category or mechanic…',
   'games.clearSearch': 'Clear search',

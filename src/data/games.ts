@@ -1548,6 +1548,8 @@ function gameFamily(slug: string): string | null {
   if (slug === 'uno' || slug.startsWith('uno-') || slug === 'dos' || slug === 'dos-second-edition') return 'uno';
   if (slug === 'alias' || slug.startsWith('alias-') || slug === 'snarf') return 'alias';
   if (slug === 'catan' || slug.startsWith('catan-')) return 'catan';
+  if (slug === 'istanbul' || slug.startsWith('istanbul-')) return 'istanbul';
+  if (slug === 'monopoly' || slug === 'monopoly-builder') return 'monopoly';
   if (slug === 'ark-nova' || slug.startsWith('ark-nova-')) return 'ark-nova';
   if (slug === 'canvas' || slug.startsWith('canvas-')) return 'canvas';
   if (slug === 'hanabi' || slug.startsWith('hanabi-')) return 'hanabi';

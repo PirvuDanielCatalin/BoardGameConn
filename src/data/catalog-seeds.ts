@@ -27,6 +27,8 @@ import { SEQUENCE_SEEDS } from './seeds/sequence';
 import { LIGRETTO_SEEDS } from './seeds/ligretto';
 import { ESCAPE_ROOM_SEEDS } from './seeds/escape-room';
 import { DUEL_SEEDS } from './seeds/duel';
+import { ISTANBUL_SEEDS } from './seeds/istanbul';
+import { CLASSICS_SEEDS } from './seeds/classics';
 
 /** The expansions and games added later to the initial catalog of 14 games. */
 export const NEW_SEEDS: NewGameSeed[] = [
@@ -57,6 +59,8 @@ export const NEW_SEEDS: NewGameSeed[] = [
   ...LIGRETTO_SEEDS,
   ...ESCAPE_ROOM_SEEDS,
   ...DUEL_SEEDS,
+  ...ISTANBUL_SEEDS,
+  ...CLASSICS_SEEDS,
 ];
 
 export function seedToGame(seed: NewGameSeed): Game {

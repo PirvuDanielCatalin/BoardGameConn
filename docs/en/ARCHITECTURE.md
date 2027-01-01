@@ -109,7 +109,7 @@ docs/
 ## 4. Catalogue and data
 
 - `src/data/games.ts` keeps the 14 legacy games and core functions (`GAME_SLUGS`, alias resolution, `gameFamily`, `getRelatedGames`).
-- `src/data/catalog-seeds.ts` combines the seeds from `src/data/seeds/*.ts` into `NEW_SEEDS`. `DUEL_SEEDS` is the latest added group and brings the catalogue to **396 games** (287 non-expansions + 109 expansions).
+- `src/data/catalog-seeds.ts` combines the seeds from `src/data/seeds/*.ts` into `NEW_SEEDS`. `ISTANBUL_SEEDS` and `CLASSICS_SEEDS` are the latest added groups and bring the catalogue to **406 games** (291 non-expansions + 115 expansions).
 - `buildFamilySeeds(config, briefs)` in `src/data/seeds/compact-seed.ts` fills missing fields, type category and expansion notes.
 - Content is stored in ROMANIAN and ENGLISH; `localizeGame` exposes the form matching the current locale.
 - Catalogue changes must update: seeds, `REQUESTED_GAMES` in `tests/unit/games.test.ts`, counts in i18n/E2E/README and, for a new family, `gameFamily()`.
@@ -187,7 +187,7 @@ All keys are documented in `.env.example` (local dev, for `npm run dev` / `npm r
 - `npm run test:unit` — Vitest: `tests/unit/*.test.ts` (i18n, games, collections, public profile, notifications, validation, timezone, ICS, legal).
 - `npm run build` — Next.js build.
 - `npm run test:playwright` — Playwright E2E: `scripts/start-test-server.mjs` builds the static export, applies the local D1 migrations into an isolated state (`/tmp/opencode/boardgameconn-e2e-state`, reset on every run) and serves `out/` with `wrangler pages dev` (binding `APP_URL` via `--binding`); external integrations are disabled through a sanitized environment + `CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV=false` (demo mode). On this machine Chromium is available at `/home/daniel/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome` via `PLAYWRIGHT_CHROMIUM_EXECUTABLE`.
-- E2E tests cover the catalogue (396 games), search/filters/aliases, collection/wishlist, events, PWA/i18n, mobile and public profile.
+- E2E tests cover the catalogue (406 games), search/filters/aliases, collection/wishlist, events, PWA/i18n, mobile and public profile.
 
 ## 14. Architectural decisions
 

@@ -8,7 +8,7 @@
 
 BoardGameConn este o aplicație web instalabilă (PWA), cu aplicații native Android și iOS prin Capacitor, pentru colecția ta de jocuri de societate, serile de joc și invitațiile pentru participanți.
 
-- **396 de jocuri** în catalog, cu reguli și conținut complet în română și engleză, inclusiv familia **Dixit** (Dixit, Dixit Odyssey și toate cele nouă extensii oficiale) și 16 versiuni **Duel / dedicate pentru 2 jucători**.
+- **406 de jocuri** în catalog, cu reguli și conținut complet în română și engleză, inclusiv familia **Dixit** (Dixit, Dixit Odyssey și toate cele nouă extensii oficiale), **Istanbul** (cu Mocha & Baksheesh, Letters & Seals și Caravan Leader), edițiile **Carcassonne Big Box** și **Catan Big Box**, plus **Ti-e scris în frunte**, **Jumanji**, **Monopoly Builder** și 16 versiuni **Duel / dedicate pentru 2 jucători**.
 - **Colecție personală + wishlist**, salvată în Clerk sau local în modul demo, cu profil public la `/profil/<username>`.
 - **Evenimente** cu participanți, jocuri alese, loc, fus orar și vizibilitate publică/privată.
 - **Notificări** prin programări **Cal.com**, email **Resend** cu atașament `.ics` și linkuri **WhatsApp** gratuite (`wa.me`, trimise manual de organizator).
@@ -26,7 +26,7 @@ BoardGameConn este o aplicație web instalabilă (PWA), cu aplicații native And
 
 BoardGameConn is an installable web app (PWA), with native Android and iOS apps via Capacitor, for your board-game collection, game nights and participant invitations.
 
-- **396 games** in the catalog, with complete Romanian and English rules and content, including the **Dixit** family (Dixit, Dixit Odyssey and all nine official expansions) and 16 **Duel / dedicated two-player** editions.
+- **406 games** in the catalog, with complete Romanian and English rules and content, including the **Dixit** family (Dixit, Dixit Odyssey and all nine official expansions), **Istanbul** (with Mocha & Baksheesh, Letters & Seals and Caravan Leader), the **Carcassonne Big Box** and **Catan Big Box** editions, plus **Ti-e scris în frunte**, **Jumanji**, **Monopoly Builder** and 16 **Duel / dedicated two-player** editions.
 - **Personal collection + wishlist**, saved in Clerk or locally in demo mode, with a public profile at `/profil/<username>`.
 - **Events** with participants, chosen games, venue, time zone and public/private visibility.
 - **Notifications** via **Cal.com** bookings, **Resend** email with `.ics` attachment and free **WhatsApp** links (`wa.me`, sent manually by the organiser).

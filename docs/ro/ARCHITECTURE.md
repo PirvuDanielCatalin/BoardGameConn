@@ -109,7 +109,7 @@ docs/
 ## 4. Catalog și date
 
 - `src/data/games.ts` păstrează cele 14 jocuri legacy și funcțiile de bază (`GAME_SLUGS`, rezolvare aliasuri, `gameFamily`, `getRelatedGames`).
-- `src/data/catalog-seeds.ts` adună seed-urile din `src/data/seeds/*.ts` în `NEW_SEEDS`. `DUEL_SEEDS` este ultimul grup adăugat și aduce catalogul la **396 de jocuri** (287 non-extensii + 109 extensii).
+- `src/data/catalog-seeds.ts` adună seed-urile din `src/data/seeds/*.ts` în `NEW_SEEDS`. `ISTANBUL_SEEDS` și `CLASSICS_SEEDS` sunt ultimele grupuri adăugate și aduc catalogul la **406 de jocuri** (291 non-extensii + 115 extensii).
 - `buildFamilySeeds(config, briefs)` din `src/data/seeds/compact-seed.ts` completează câmpurile lipsă, categoria de tip și notele de extensie.
 - Conținutul este stocat în ROMÂNĂ și ENGLEZĂ; `localizeGame` expune forma potrivită locale-ului curent.
 - Modificările de catalog trebuie să actualizeze: seed-urile, `REQUESTED_GAMES` din `tests/unit/games.test.ts`, numărătorile din i18n/E2E/README și, dacă e o familie nouă, `gameFamily()`.
@@ -187,7 +187,7 @@ Toate cheile sunt documentate în `.env.example` (dev local, pentru `npm run dev
 - `npm run test:unit` — Vitest: `tests/unit/*.test.ts` (i18n, jocuri, colecții, profil public, notificări, validare, timezone, ICS, legal).
 - `npm run build` — build Next.js.
 - `npm run test:playwright` — Playwright E2E: `scripts/start-test-server.mjs` construiește exportul static, aplică migrațiile D1 locale într-o stare izolată (`/tmp/opencode/boardgameconn-e2e-state`, resetată la fiecare rulare) și servește `out/` cu `wrangler pages dev` (binding `APP_URL` prin `--binding`); integrările externe sunt dezactivate prin mediu sanitizat + `CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV=false` (mod demo). Pe această mașină Chromium este disponibil la `/home/daniel/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome` prin `PLAYWRIGHT_CHROMIUM_EXECUTABLE`.
-- Testele E2E acoperă catalogul (396 jocuri), căutare/filtre/alias, colecție/wishlist, evenimente, PWA/i18n, mobil și profil public.
+- Testele E2E acoperă catalogul (406 jocuri), căutare/filtre/alias, colecție/wishlist, evenimente, PWA/i18n, mobil și profil public.
 
 ## 14. Decizii arhitecturale
 

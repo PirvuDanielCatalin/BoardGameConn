@@ -14,7 +14,7 @@ BoardGameConn este aplicația web instalabilă (PWA) și aplicațiile native And
 
 ## 2. Obiective
 
-- **O1:** Catalog complet, verificabil, cu 396 de jocuri reale (287 de bază/autonome + 109 extensii/ediții), fiecare cu pagină proprie RO/EN.
+- **O1:** Catalog complet, verificabil, cu 406 de jocuri reale (291 de bază/autonome + 115 extensii/ediții), fiecare cu pagină proprie RO/EN.
 - **O2:** Gestionarea colecției și a wishlist-ului în cont Clerk sau local (demo).
 - **O3:** Organizarea evenimentelor cu participanți, jocuri, loc, fus orar și vizibilitate publică/privată.
 - **O4:** Notificări prin email (Resend), programare Cal.com și WhatsApp click-to-chat (fără costuri API).
@@ -44,14 +44,15 @@ BoardGameConn este aplicația web instalabilă (PWA) și aplicațiile native And
 
 ### 5.1 Catalog de jocuri (CAT)
 
-- **CAT-1:** Catalogul conține 396 de jocuri unice, cu sluguri stabile; `GAME_SLUGS` păstrează ordinea din seed-uri.
+- **CAT-1:** Catalogul conține 406 de jocuri unice, cu sluguri stabile; `GAME_SLUGS` păstrează ordinea din seed-uri.
 - **CAT-2:** Fiecare joc are: nume, aliasuri, descriere scurtă/lungă, jucători min/max, durată, vârstă, complexitate (1–5), categorii, componente, setup, desfășurare, scor, sfaturi, greșeli frecvente, variante, reguli și videoclip YouTube valid (11 caractere).
 - **CAT-3:** Conținutul este complet în RO și EN; traducerile EN nu pot fi simple duplicate ale celor RO.
-- **CAT-4:** Există 287 de jocuri de bază/autonome și 109 extensii/ediții marcate corespunzător; extensiile afișează jocul de bază necesar.
+- **CAT-4:** Există 291 de jocuri de bază/autonome și 115 extensii/ediții marcate corespunzător; extensiile afișează jocul de bază necesar.
 - **CAT-5:** Căutarea funcționează pe nume, aliasuri și diacritice; filtrele permit durată, complexitate, număr de jucători, categorie și „doar în colecția mea”.
 - **CAT-6:** Pagina jocului afișează jocuri similare (aceeași familie / categorii), iar `gameFamily()` grupează corect familiile existente.
 - **CAT-7:** Familia Duel / 2 jucători include cele 16 intrări adăugate: 7 Wonders Duel (+ Pantheon, Agora), Azul Duel, Splendor Duel (+ Counterfeiters), Codenames: Duet, Everdell Duo, Carcassonne: The Castle (+ Falcon), Carcassonne für 2, Saboteur: The Duel, Ligretto 2, Exploding Kittens 2-Player Edition, Exploding Kittens: Duels, BANG! The Duel: Renegades.
 - **CAT-8:** Nu se inventează jocuri sau extensii; se păstrează ID-uri YouTube verificate și se evită duplicarea intrărilor existente.
+- **CAT-9:** Familia Istanbul include jocul de bază, Mocha & Baksheesh, Letters & Seals, Caravan Leader și Big Box; catalogul include și Carcassonne Big Box, Catan Big Box, Ti-e scris în frunte, Jumanji și Monopoly Builder.
 
 ### 5.2 Colecție și wishlist (COL)
 
@@ -122,7 +123,7 @@ BoardGameConn este aplicația web instalabilă (PWA) și aplicațiile native And
 2. `npm run test:unit` trece integral.
 3. `npm run build` finalizează cu succes.
 4. `npm run test:playwright` trece integral (cu Chromium disponibil).
-5. Catalogul are exact 396 de jocuri, ordinea și slugurile valide.
+5. Catalogul are exact 406 de jocuri, ordinea și slugurile valide.
 6. Paginile legale sunt accesibile din footer în ambele limbi.
 7. Nu există referințe la proiecte/aplicații externe, Google Calendar API, Twilio sau SMS automatizat.
 8. În modul demo, aplicația funcționează fără chei; cu chei, fluxurile reale pot fi verificate în `/api/health` și în UI.
